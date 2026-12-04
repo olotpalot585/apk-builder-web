@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Help / How-to-use screen: numbered steps, no logic change. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:background="@color/bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@color/primary" android:padding="20dp" android:elevation="4dp" android:orientation="vertical">
+        <TextView android:text="HOW TO USE" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <TextView android:text="Phone diye APK banano — 5 minute guide." android:textColor="#FFD9DC" android:textSize="13sp"
+            android:layout_marginTop="4dp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="16dp">
+
+            <TextView android:text="1. NEW PROJECT" style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:text="Home theke + NEW PROJECT chap din. App name (jemon My App), package (jemon com.example.myapp), version din. Min SDK 21 rakhlei sob phone e cholbe. Dexer D8 select korun." android:textColor="@color/text_secondary" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+
+            <TextView android:text="2. CODE EDIT" style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:text="Project OPEN kore ☰ menu theke file khulun (MainActivity.java, layout, strings.xml). Edit kore Save chap din." android:textColor="@color/text_secondary" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+
+            <TextView android:text="3. SETTINGS" style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:text="Editor er ⚙ theke icon, AppCompat/Material, String Fog, R8, signing bodlate parben. Sob option ager motoi ache — kichu bad jayni." android:textColor="@color/text_secondary" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+
+            <TextView android:text="4. BUILD" style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:text="Editor er ▶ Build chap din. Validate → AAPT2 → ECJ → D8 → Package → Sign → ZipAlign → Verify — prottek step er real log dekhabe." android:textColor="@color/text_secondary" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+
+            <TextView android:text="5. INSTALL" style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:text="Build success hole INSTALL APK chap diye install korun. Error hole log e file:line:column soho karon dekhabe." android:textColor="@color/text_secondary" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+
+            <TextView android:text="TOOLS" style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:text="Home → TOOLS theke ECJ, android.jar, AAPT2, DX, D8, R8, signer, zipalign — sobar real status (✓/✗) dekhun. Non-arm64 phone e aapt2 import korun." android:textColor="@color/text_secondary" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+
+            <Button android:id="@+id/gotIt" android:text="GOT IT — START BUILDING" style="@style/ButtonPrimary"
+                android:layout_marginTop="22dp" android:gravity="center"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

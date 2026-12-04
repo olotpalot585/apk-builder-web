@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Netflix-style home: red hero header, quick actions, recent projects, bottom nav. -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <!-- Red hero header -->
+    <LinearLayout android:id="@+id/hero" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:background="@color/primary"
+        android:paddingLeft="20dp" android:paddingRight="20dp" android:paddingTop="22dp" android:paddingBottom="22dp"
+        android:layout_alignParentTop="true">
+
+        <TextView android:text="APK BUILDER" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold"
+            android:letterSpacing="0.06"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/subtitle" android:text="Build real Android apps, right on your phone."
+            android:textColor="#FFD9DC" android:textSize="13sp"
+            android:layout_marginTop="4dp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="16dp">
+            <Button android:id="@+id/btnNewProject" android:text="+ NEW PROJECT" style="@style/ButtonWhite"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp" />
+            <Button android:id="@+id/btnHowTo" android:text="HOW TO USE" style="@style/ButtonDark"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Quick actions row -->
+    <LinearLayout android:id="@+id/quickRow" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_below="@id/hero"
+        android:paddingLeft="14dp" android:paddingRight="14dp" android:paddingTop="14dp" android:paddingBottom="4dp">
+        <Button android:id="@+id/btnToolchain" android:text="TOOLS" style="@style/ButtonGhost"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp" android:gravity="center" />
+        <Button android:id="@+id/btnImport" android:text="IMPORT" style="@style/ButtonGhost"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp" android:gravity="center" />
+        <Button android:id="@+id/btnMenu" android:text="MORE" style="@style/ButtonGhost"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:gravity="center" />
+    </LinearLayout>
+
+    <TextView android:text="MY PROJECTS" style="@style/SectionLabel"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_below="@id/quickRow" android:layout_marginStart="18dp" android:layout_marginTop="10dp"
+        android:id="@+id/sectionTitle" />
+
+    <TextView android:id="@+id/empty" android:text="No projects yet.&#10;Tap + NEW PROJECT to create your first real Android app."
+        android:textColor="@color/text_secondary" android:textSize="14sp" android:gravity="center" android:lineSpacingExtra="4dp"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true"
+        android:layout_marginStart="40dp" android:layout_marginEnd="40dp" android:visibility="gone" />
+
+    <ListView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:layout_below="@id/sectionTitle" android:layout_above="@id/bottomNav"
+        android:divider="@null" android:dividerHeight="0dp"
+        android:clipToPadding="false" android:paddingTop="4dp" android:paddingBottom="16dp"
+        android:scrollbars="none" android:listSelector="@android:color/transparent" />
+
+    <!-- Bottom navigation: Home / Projects / Tools / Help -->
+    <LinearLayout android:id="@+id/bottomNav" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:background="@color/surface"
+        android:paddingTop="6dp" android:paddingBottom="6dp"
+        android:layout_alignParentBottom="true" android:elevation="8dp">
+        <Button android:id="@+id/navHome" android:text="Home" style="@style/NavActive"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center" />
+        <Button android:id="@+id/navProjects" android:text="Projects" style="@style/NavItem"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center" />
+        <Button android:id="@+id/navTools" android:text="Tools" style="@style/NavItem"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center" />
+        <Button android:id="@+id/navHelp" android:text="Help" style="@style/NavItem"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center" />
+    </LinearLayout>
+</RelativeLayout>

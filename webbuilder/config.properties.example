@@ -1,0 +1,39 @@
+# config.properties.example — এই ফাইলটা কপি করে "config.properties" নাম দিন
+# তারপর নিচের মানগুলো পূরণ করুন।
+
+# ওয়েবসাইট কোন পোর্টে চলবে (HTTPS হলে 8443/443 ভালো)
+server.port=4567
+
+# GitHub Personal Access Token (classic): repo + workflow scope লাগবে
+# https://github.com/settings/tokens থেকে বানান
+github.token=GITHUB_TOKEN_EKHANE_BOSAN
+
+# যে GitHub repo-তে build হবে (private হলেও চলবে) — আগে থেকে exist করতে হবে
+# যেমন: yourname/apk-builds
+github.repo=USERNAME/REPO_NAME
+
+# repo-র ডিফল্ট ব্রাঞ্চ (সাধারণত main)
+github.branch=main
+
+# ---------------- Email notification (ধাপ ৪) ----------------
+# Build শেষ হলে user-এর ইমেইলে ডাউনলোড লিংক যাবে।
+# Gmail ব্যবহার করলে অবশ্যই **App Password** দিন (সাধারণ password চলবে না):
+#   https://myaccount.google.com/apppasswords → Mail + Other → 16-digit password
+# খালি রাখলে email notification বন্ধ থাকবে।
+mail.user=
+mail.password=
+
+# ইমেইলের ডাউনলোড লিংকে কোন base URL বসবে।
+# Public hosting-এ (ডোমেইন সহ) চালালে সেটাই দিন, যেমন: https://apk.yourdomain.com
+public.base.url=http://localhost:4567
+
+# ---------------- HTTPS (ঐচ্ছিক) ----------------
+# নিজে HTTPS serve করতে: PKCS12 keystore দিন (Let's Encrypt cert থেকে বানানো)।
+#   openssl pkcs12 -export -in fullchain.pem -inkey privkey.pem -out cert.p12
+# খালি রাখলে HTTP-তে চলবে (nginx দিয়ে HTTPS করলে এটাই ঠিক)।
+ssl.keystore=
+ssl.password=
+
+# ---------------- Admin ----------------
+# /api/admin/stats?key=এটা দিয়ে সবার build statistics দেখা যাবে। খালি = বন্ধ।
+admin.password=

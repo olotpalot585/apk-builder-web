@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:background="@color/primary"
+        android:padding="20dp">
+        <TextView android:text="New Project" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <TextView android:text="Creates a real Android project with a manifest, source and build config."
+            android:textColor="#FFD9DC" android:textSize="13sp" android:layout_marginTop="4dp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+
+    <TextView android:text="APP" style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <EditText android:id="@+id/appName" android:hint="App Name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" />
+    <EditText android:id="@+id/pkgName" android:hint="Package Name (com.example.myapp)" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <TextView android:text="VERSION" style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <EditText android:id="@+id/versionName" android:hint="Version Name" android:text="1.0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginEnd="8dp" />
+        <EditText android:id="@+id/versionCode" android:hint="Version Code" android:text="1" android:inputType="number" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <TextView android:text="SDK" style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <TextView android:text="minSdk 16+ supported: D8 desugars lambdas so one APK installs on old and new phones." android:textColor="@color/text_hint" android:textSize="11sp" android:layout_marginBottom="4dp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <EditText android:id="@+id/minSdk" android:hint="Min" android:text="21" android:inputType="number" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginEnd="8dp" />
+        <EditText android:id="@+id/targetSdk" android:hint="Target" android:text="34" android:inputType="number" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginEnd="8dp" />
+        <EditText android:id="@+id/maxSdk" android:hint="Max" android:text="34" android:inputType="number" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <TextView android:text="TOOLCHAIN" style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <TextView android:text="Java Version" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginBottom="4dp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <Spinner android:id="@+id/javaLevel" android:background="@drawable/bg_input" android:padding="10dp" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <TextView android:text="Dexer" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginTop="10dp" android:layout_marginBottom="4dp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <Spinner android:id="@+id/dexer" android:background="@drawable/bg_input" android:padding="10dp" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <TextView android:text="DEPENDENCIES &amp; OPTIMIZATION" style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <CheckBox android:id="@+id/appCompat" android:text="AppCompat (androidx.appcompat)" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <CheckBox android:id="@+id/material" android:text="Material (com.google.android.material)" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <CheckBox android:id="@+id/stringFog" android:text="String Fog (obfuscate string literals)" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <CheckBox android:id="@+id/r8" android:text="R8 Shrinker" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <CheckBox android:id="@+id/proguard" android:text="ProGuard" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+
+    <Button android:id="@+id/create" android:text="CREATE PROJECT" style="@style/ButtonPrimary"
+        android:layout_marginTop="22dp" android:gravity="center"
+        android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </LinearLayout>
+</LinearLayout>
+</ScrollView>

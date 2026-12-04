@@ -1,0 +1,6 @@
+# Secrets and local runtime data — never push these
+config.properties
+data/
+logs/
+classes/
+*.class

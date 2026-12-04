@@ -1,0 +1,43 @@
+# ---------------- Secrets / local config (NEVER commit) ----------------
+config.properties
+**/config.properties
+!config.properties.example
+!**/config.properties.example
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# ---------------- Local runtime state ----------------
+data/
+**/data/
+logs/
+**/logs/
+webbuilder/classes/
+**/*.class
+webbuilder/sources.txt
+
+# ---------------- Build outputs / caches ----------------
+.gradle/
+**/.gradle/
+build/
+**/build/
+*.apk
+*.aab
+local.properties
+
+# ---------------- Local test artifacts / backups ----------------
+webbuilder/gen6/
+webbuilder/gen7/
+webbuilder/ui-backup*/
+*.log
+
+# ---------------- OS / editor ----------------
+Thumbs.db
+.DS_Store
+.idea/
+*.iml

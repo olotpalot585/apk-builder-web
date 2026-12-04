@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Netflix-style light theme: white background + red primary. Logic untouched. -->
+<resources>
+    <color name="bg">#FFFFFF</color>
+    <color name="bg_elevated">#F5F5F5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_alt">#F1F1F1</color>
+    <color name="stroke">#E0E0E0</color>
+    <color name="divider">#E5E5E5</color>
+
+    <color name="primary">#E50914</color>
+    <color name="primary_dark">#B00610</color>
+    <color name="primary_soft">#FDE7E9</color>
+    <color name="accent">#E50914</color>
+
+    <color name="text_primary">#141414</color>
+    <color name="text_secondary">#555555</color>
+    <color name="text_hint">#999999</color>
+    <color name="on_primary">#FFFFFF</color>
+
+    <color name="success">#1A9E50</color>
+    <color name="success_bg">#E5F6EC</color>
+    <color name="error">#E50914</color>
+    <color name="error_bg">#FDE7E9</color>
+    <color name="warning">#B26A00</color>
+
+    <color name="ripple">#33141414</color>
+    <color name="transparent">#00000000</color>
+</resources>

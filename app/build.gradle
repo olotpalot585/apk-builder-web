@@ -1,0 +1,100 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.apkbuilder'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.apkbuilder"
+        minSdk 26
+        // NOTE: builder itself needs Android 8.0+ (API 26) because D8/R8 and
+        // the bundled toolchain use java.nio.file APIs that only exist from 26.
+        // Apps BUILT by this builder can still target any version (minSdk 16+)
+        // because D8 desugars lambdas/method-refs and signing uses v1+v2+v3.
+        // targetSdk 34 on purpose: from API 29 up Android forbids running binaries
+        // (aapt2 / zipalign) copied into app storage. The bundled tools live in
+        // jniLibs (nativeLibraryDir) and work on any target, targetSdk 34 additionally
+        // lets you import your own tool binaries at runtime.
+        targetSdk 34
+        versionCode 2
+        versionName "1.1"
+        // r8.jar (D8/R8) adds tens of thousands of methods to this app itself.
+        // API 26+ has native multidex, no extra library needed.
+        multiDexEnabled true
+        // No abiFilters on purpose: the APK ships whatever native libs exist
+        // (arm64 aapt2/zipalign bundled). On other ABIs (armeabi-v7a, x86, x86_64)
+        // the app still installs and runs - AAPT2 falls back to an imported
+        // toolchain folder and zipalign falls back to a pure-Java aligner.
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    packagingOptions {
+        // aapt2 / zipalign are executables stored as lib*.so - they must be extracted
+        // to disk and must not be stripped.
+        jniLibs {
+            useLegacyPackaging true
+            keepDebugSymbols.add('**/*.so')
+        }
+        resources {
+            excludes += ['META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.RSA',
+                         'META-INF/*.DSA', 'META-INF/LICENSE*', 'META-INF/NOTICE*',
+                         'META-INF/DEPENDENCIES', 'META-INF/*.kotlin_module',
+                         'META-INF/services/javax.*', 'META-INF/versions/**',
+                         'about.html', 'plugin.properties']
+        }
+    }
+
+    aaptOptions {
+        // android.jar is a big already-compressed archive
+        noCompress 'jar'
+    }
+}
+
+dependencies {
+    // Everything is local (no androidx, nothing to download):
+    //   ecj-3.16.0.jar  -> Java compiler (Eclipse compiler for Java)
+    //   dx-10.0.0.jar   -> DX dexer
+    //   apksig.jar      -> APK v1/v2/v3 signing + verification
+    // Optional: drop r8.jar (D8/R8) or proguard-base.jar here to enable D8 / R8 / ProGuard.
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+}
+
+// Optional: real D8/R8 inside this app. Needed for Java 9+ (class files newer than Java 8, which DX
+// cannot read) and for the D8 / R8 options. Either drop r8.jar into app/libs, or build APK Builder with
+//   -Pr8Version=<version>      (e.g. a version published on https://maven.google.com, com.android.tools:r8)
+def r8Version = project.findProperty('r8Version')
+if (r8Version) {
+    dependencies {
+        implementation "com.android.tools:r8:${r8Version}"
+    }
+}
+
+// Self-healing: removes stale files left over from older versions of this project
+// (extracting a ZIP over an existing folder does not delete them).
+tasks.register('cleanStaleFiles') {
+    doLast {
+        delete file('src/main/res/values/R.txt')
+        delete file('src/main/java/com/apkbuilder/R.java')
+        // IDE-template leftovers (e.g. values-night/themes.xml referencing Material3)
+        file('src/main/res').listFiles()?.each { d ->
+            if (d.isDirectory() && d.name.startsWith('values-')) delete d
+        }
+        file('src/main/res/values').listFiles()?.each { f ->
+            if (!(f.name in ['colors.xml', 'strings.xml', 'themes.xml'])) delete f
+        }
+    }
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'cleanStaleFiles' }

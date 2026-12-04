@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bongo APK Builder</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23faf8f3' stroke='%232b2b2b' stroke-width='2'/%3E%3Ctext x='20' y='25' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='bold' fill='%232b2b2b'%3EAPK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div class="logo" id="navHome" title="Home" style="cursor:pointer">
+      <svg class="logo-svg" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+        <defs>
+        </defs>
+        <rect width="40" height="40" rx="11" fill="#faf8f3" stroke="#2b2b2b" stroke-width="2"/>
+        <g class="svg-float">
+          <rect x="7" y="8" width="26" height="21" rx="5" fill="#fffdf8" stroke="#2b2b2b" stroke-width="2"/>
+          <path d="M11 5.5l3 2.5M29 5.5l-3 2.5" stroke="#2b2b2b" stroke-width="1.8" stroke-linecap="round"/>
+          <text x="20" y="22.5" text-anchor="middle" font-family="Patrick Hand, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#2b2b2b">APK</text>
+          <path d="M20 30v5m-4-4l4 4 4-4" stroke="#2b2b2b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </svg>
+      <span class="logo-text">Bongo <em>APK Builder</em></span>
+    </div>
+    <div class="nav-user">
+      <button id="navLogin" class="btn primary nav-login">Log in</button>
+      <div id="navUser" class="nav-user-in hidden">
+        <span id="avatar" class="avatar">A</span>
+        <span id="navEmail" class="nav-email"></span>
+        <button id="logoutBtn" class="btn-ghost small-btn">Logout</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+<!-- ================= HOME VIEW ================= -->
+<div id="viewHome">
+
+<header class="hero">
+  <h1>Any website <span class="arrow-word">→</span> a real Android app</h1>
+
+  <!-- Animated scene: browser → phone -->
+  <div class="scene-wrap">
+    <svg class="scene" viewBox="0 0 640 260" aria-hidden="true">
+      <defs>
+      </defs>
+
+      <!-- browser window -->
+      <g class="svg-float">
+        <rect x="30" y="38" width="230" height="168" rx="14" fill="#fff" stroke="#e4e7f2" stroke-width="2"/>
+        <rect x="30" y="38" width="230" height="34" rx="14" fill="#f1f3fb"/>
+        <rect x="30" y="60" width="230" height="12" fill="#f1f3fb"/>
+        <circle cx="52" cy="55" r="4.5" fill="#f87171"/>
+        <circle cx="68" cy="55" r="4.5" fill="#fbbf24"/>
+        <circle cx="84" cy="55" r="4.5" fill="#34d399"/>
+        <rect x="100" y="47" width="146" height="16" rx="8" fill="#e9ecf8"/>
+        <circle cx="113" cy="55" r="4.4" fill="none" stroke="#2563EB" stroke-width="1.8"/>
+        <path d="M113 51.2a5.4 5.4 0 0 1 0 7.6M109.6 55h6.8" stroke="#2563EB" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <rect x="122" y="51" width="70" height="8" rx="4" fill="#c9d0ea"/>
+        <g clip-path="url(#winClip)">
+          <g class="content-lines">
+            <rect x="48" y="88" width="120" height="9" rx="4.5" fill="#dfe3f3"/>
+            <rect x="48" y="106" width="180" height="9" rx="4.5" fill="#e9ecf8"/>
+            <rect x="48" y="124" width="150" height="9" rx="4.5" fill="#e9ecf8"/>
+            <rect x="48" y="150" width="86" height="34" rx="8" fill="#2563EB" opacity=".85"/>
+            <rect x="144" y="150" width="84" height="34" rx="8" fill="#e9ecf8"/>
+          </g>
+        </g>
+        <clipPath id="winClip"><rect x="30" y="72" width="230" height="134" rx="14"/></clipPath>
+      </g>
+
+      <!-- animated arrow -->
+      <path class="svg-dash" d="M275 122 C 305 96, 335 96, 365 122" fill="none" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+      <path d="M356 108l14 13-19 4" fill="none" stroke="#2563EB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle class="travel" r="5" fill="#2563EB">
+        <animateMotion dur="1.6s" repeatCount="indefinite" path="M275 122 C 305 96, 335 96, 365 122"/>
+      </circle>
+
+      <!-- phone -->
+      <g class="svg-float2">
+        <rect x="382" y="26" width="132" height="216" rx="22" fill="#171a26"/>
+        <rect x="388" y="32" width="120" height="204" rx="18" fill="#EFF6FF"/>
+        <rect x="424" y="38" width="48" height="7" rx="3.5" fill="#2c3040"/>
+        <rect x="398" y="58" width="100" height="150" rx="10" fill="#fff" stroke="#e4e7f2"/>
+        <g class="svg-bounce">
+          <rect x="416" y="82" width="64" height="64" rx="16" fill="#fffdf8" stroke="#2b2b2b" stroke-width="2"/>
+          <text x="448" y="119" text-anchor="middle" font-family="Patrick Hand, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="#2b2b2b">APK</text>
+          <path d="M448 134v8m-5-5l5 5 5-5" stroke="#2b2b2b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <rect x="418" y="156" width="60" height="8" rx="4" fill="#dfe3f3"/>
+        <rect x="428" y="172" width="40" height="8" rx="4" fill="#e9ecf8"/>
+        <g class="svg-pulse">
+          <rect x="416" y="212" width="64" height="24" rx="12" fill="#2563EB"/>
+          <text x="448" y="228" text-anchor="middle" font-family="Patrick Hand, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#2b2b2b">APK</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="hero-tags">
+    <span class="tag" title="Free Gradle builds on GitHub Actions">
+      <svg viewBox="0 0 20 20" width="15" height="15"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 6v4l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      ~5 min
+    </span>
+    <span class="tag" title="Builds in your private GitHub repo">
+      <svg viewBox="0 0 20 20" width="15" height="15"><rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      Private
+    </span>
+    <span class="tag" title="APK and Play Store AAB output">
+      <svg viewBox="0 0 20 20" width="15" height="15"><path d="M6 3h8l3 3v11H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8v6M8 12l2 2 2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      APK + AAB
+    </span>
+    <span class="tag" title="Download link emailed when ready">
+      <svg viewBox="0 0 20 20" width="15" height="15"><rect x="3" y="5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 6l6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      Email
+    </span>
+  </div>
+  <div class="pick-wrap">
+    <h2 class="pick-title">Choose how you want to create your app</h2>
+    <div class="mode-cards">
+      <button class="mode-card" id="pickWebsite" type="button">
+        <svg viewBox="0 0 44 44" width="46" height="46" aria-hidden="true">
+          <rect x="3" y="7" width="38" height="30" rx="6" fill="#EFF6FF"/>
+          <rect x="3" y="7" width="38" height="9" rx="6" fill="#DBEAFE"/>
+          <circle cx="9.5" cy="11.5" r="1.8" fill="#60A5FA"/>
+          <circle cx="15" cy="11.5" r="1.8" fill="#93C5FD"/>
+          <g class="orbit-dot"><circle cx="22" cy="27" r="3.2" fill="#2563EB"/></g>
+          <circle cx="22" cy="27" r="7.5" fill="none" stroke="#BFDBFE" stroke-width="2" stroke-dasharray="3 4" class="svg-dash"/>
+        </svg>
+        <b>Website link</b>
+        <small>Paste a URL → get its app</small>
+      </button>
+      <button class="mode-card" id="pickZip" type="button">
+        <svg viewBox="0 0 44 44" width="46" height="46" aria-hidden="true">
+          <path d="M5 14a4 4 0 0 1 4-4h9l4 4h13a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#e9f9ef" stroke="#16a34a" stroke-width="2.4"/>
+          <rect class="svg-blink" x="19" y="14" width="6" height="16" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+          <circle cx="22" cy="19" r="1.3" fill="#16a34a"/><circle cx="22" cy="24" r="1.3" fill="#16a34a"/>
+        </svg>
+        <b>Project ZIP</b>
+        <small>.java + res files → full app</small>
+      </button>
+      <button class="mode-card" id="pickCode" type="button">
+        <svg viewBox="0 0 44 44" width="46" height="46" aria-hidden="true">
+          <rect x="3" y="6" width="38" height="32" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+          <path d="M16 17l-6 5 6 5M28 17l6 5-6 5" fill="none" stroke="#2563EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect class="svg-blink" x="21" y="25" width="3" height="6" rx="1.2" fill="#2563EB"/>
+        </svg>
+        <b>Paste code</b>
+        <small>HTML / JS code → app</small>
+      </button>
+      <button class="mode-card" id="pickGithub" type="button">
+        <svg viewBox="0 0 44 44" width="46" height="46" aria-hidden="true">
+          <path d="M22 4a18 18 0 0 0-5.7 35.1c.9.2 1.2-.4 1.2-.9v-3.2c-5 1.1-6-2.4-6-2.4-.8-2-2-2.5-2-2.5-1.6-1.1.1-1.1.1-1.1 1.8.1 2.8 1.9 2.8 1.9 1.6 2.8 4.2 2 5.2 1.5.2-1.2.6-2 1.1-2.5-3.9-.4-8-1.9-8-8.6 0-1.9.7-3.5 1.8-4.7-.2-.4-.8-2.2.2-4.6 0 0 1.5-.5 4.8 1.8a16.7 16.7 0 0 1 8.7 0c3.3-2.3 4.8-1.8 4.8-1.8 1 2.4.4 4.2.2 4.6 1.1 1.2 1.8 2.8 1.8 4.7 0 6.7-4.1 8.2-8 8.6.6.5 1.2 1.5 1.2 3v4.5c0 .5.3 1.1 1.2.9A18 18 0 0 0 22 4z" fill="#2563EB"/>
+        </svg>
+        <b>GitHub Repo</b>
+        <small>Connect → pick repo → APK/AAB</small>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= PROJECT HISTORY ================= -->
+  <section class="card" id="historyCard">
+    <div class="row-between">
+      <h2>
+        <svg class="sec-ico" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+          <rect x="4" y="4" width="20" height="20" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+          <rect class="bar b1" x="9" y="15" width="3" height="6" rx="1.5" fill="#2563EB"/>
+          <rect class="bar b2" x="14" y="11" width="3" height="10" rx="1.5" fill="#2563EB"/>
+          <rect class="bar b3" x="19" y="13" width="3" height="8" rx="1.5" fill="#2563EB"/>
+        </svg>
+        Project history
+      </h2>
+      <button id="refreshBuilds" class="btn-ghost small-btn">Refresh</button>
+    </div>
+    <div id="historyInvite">
+      <p class="hint">Log in to see the list of apps you've created — status, APK and AAB downloads stay here.</p>
+      <button id="historyLogin" class="btn primary">Log in / Sign up</button>
+    </div>
+    <div id="historyIn" class="hidden">
+      <div id="myStats" class="chips"></div>
+      <div id="buildsList"></div>
+    </div>
+  </section>
+
+</div><!-- /viewHome -->
+
+<!-- ================= WIZARD VIEW (step by step) ================= -->
+<div id="viewWizard" class="hidden">
+
+  <div class="wiz-head">
+    <button id="wizHome" class="btn-ghost small-btn" type="button">← Home</button>
+    <span id="wizModeTitle" class="wiz-mode-title">Website → APK</span>
+  </div>
+
+  <div id="wizRail" class="wiz-rail"></div>
+
+  <!-- STEP: SOURCE -->
+  <section class="card step-pane" data-step="source">
+    <h2>
+      <svg class="sec-ico" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+        <rect x="7" y="3" width="14" height="22" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <circle class="tap-ring" cx="14" cy="17" r="4" fill="none" stroke="#2563EB" stroke-width="2"/>
+        <circle cx="14" cy="17" r="1.6" fill="#2563EB"/>
+      </svg>
+      <span id="sourceTitle">Source</span>
+    </h2>
+
+    <div id="webSource">
+      <label>
+        Website URL
+        <input type="text" id="websiteUrl" placeholder="https://example.com" autocomplete="off">
+      </label>
+    </div>
+
+    <div id="srcSource" class="hidden">
+      <label class="file-upload">
+        <input type="file" id="sourceZip" accept=".zip,application/zip">
+        <span class="file-box" id="sourceZipBox">
+          <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+            <path class="svg-float" d="M20 8v14m0 0l-5-5m5 5l5-5" stroke="#2563EB" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9 26v4a4 4 0 0 0 4 4h14a4 4 0 0 0 4-4v-4" stroke="#BFDBFE" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          </svg>
+          <b>Source ZIP</b>
+          <small>max 40 MB</small>
+        </span>
+      </label>
+      <p class="hint">.java + res/ + assets/ + libs/ — manifest &amp; Gradle are auto-generated</p>
+    </div>
+
+    <div id="codeSource" class="hidden">
+      <label>
+        Paste your code (HTML / CSS / JavaScript)
+        <textarea id="codeText" rows="12" placeholder="&lt;h1&gt;Hello!&lt;/h1&gt;&lt;p&gt;This page becomes your app.&lt;/p&gt;" spellcheck="false"></textarea>
+      </label>
+      <p class="hint">Your code is saved as the app's built-in page — it opens inside the APK.</p>
+    </div>
+
+    <div id="ghSource" class="hidden">
+      <div class="gh-status" id="ghStatus">Checking GitHub connection…</div>
+      <div class="gh-row">
+        <button type="button" id="ghConnect" class="btn primary">Connect GitHub</button>
+        <button type="button" id="ghDisconnect" class="btn-ghost small-btn hidden">Disconnect GitHub</button>
+        <button type="button" id="ghRefresh" class="btn-ghost small-btn hidden">Refresh repos</button>
+      </div>
+      <p class="hint">Public repos work by URL without connecting. Connect to list private repos. The access token is encrypted and never shown in the browser.</p>
+      <div class="gh-row">
+        <label style="flex:2 1 320px">
+          Public repo URL <small>(or owner/repo)</small>
+          <input type="text" id="ghPublicUrl" placeholder="https://github.com/owner/repo" autocomplete="off">
+        </label>
+        <button type="button" id="ghUsePublic" class="btn-ghost small-btn">Use this repo</button>
+      </div>
+      <div id="ghRepoArea" class="hidden">
+        <label>
+          Search your repositories
+          <input type="text" id="ghSearch" placeholder="Type to filter…" autocomplete="off">
+        </label>
+        <label>
+          Repository
+          <select id="ghRepo"></select>
+        </label>
+        <div class="gh-row">
+          <label>
+            Branch
+            <select id="ghBranch"></select>
+          </label>
+          <label>
+            Folder / module
+            <select id="ghFolder"></select>
+          </label>
+        </div>
+        <p class="hint">Pick the folder that contains <code>index.html</code> (web) or <code>build.gradle</code> (Android). "." = repository root.</p>
+        <button type="button" id="ghDetect" class="btn-ghost small-btn">Detect project type</button>
+        <div id="ghDetectResult" class="gh-detect hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP: APP INFO -->
+  <section class="card step-pane hidden" data-step="basics">
+    <h2>
+      <svg class="sec-ico" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+        <rect x="7" y="3" width="14" height="22" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <circle class="tap-ring" cx="14" cy="17" r="4" fill="none" stroke="#2563EB" stroke-width="2"/>
+        <circle cx="14" cy="17" r="1.6" fill="#2563EB"/>
+      </svg>
+      App info
+    </h2>
+
+    <p class="hint step-hint">All three fields are required — the app will be created with exactly what you type.</p>
+    <div class="grid-3">
+      <label>
+        App name <b class="req">*</b>
+        <input type="text" id="appName" maxlength="40" autocomplete="off">
+        <small class="field-hint">Shown under the icon on the phone</small>
+      </label>
+      <label>
+        Version <b class="req">*</b>
+        <input type="text" id="versionName" value="1.0" maxlength="20" autocomplete="off">
+        <small class="field-hint">Already set to 1.0 — change it if you like (numbers and dots only)</small>
+      </label>
+      <label>
+        Package name <b class="req">*</b>
+        <input type="text" id="packageName" autocomplete="off">
+        <small class="field-hint">Unique ID in the form com.yourname.appname</small>
+      </label>
+    </div>
+  </section>
+
+  <!-- STEP: OPTIONS -->
+  <section class="card step-pane hidden" data-step="options">
+    <h2>
+      <svg class="sec-ico" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+        <g class="svg-slide-x">
+          <path d="M4 8h9M19 8h5M4 20h5M15 20h9" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="16" cy="8" r="3.4" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.4"/>
+          <circle cx="12" cy="20" r="3.4" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.4"/>
+        </g>
+      </svg>
+      Options
+    </h2>
+
+      <div class="grid-2">
+        <label>
+          Screen
+          <select id="orientation">
+            <option value="auto">Auto rotate</option>
+            <option value="portrait">Portrait only</option>
+            <option value="landscape">Landscape only</option>
+          </select>
+        </label>
+        <div class="color-field">
+          <span class="c-label">Status bar / title bar color</span>
+          <div class="swatch-row" data-for="statusBarColor">
+            <button type="button" class="swatch" data-c="#FFFFFF" style="background:#FFFFFF" title="White"></button>
+            <button type="button" class="swatch" data-c="#F1F5F9" style="background:#F1F5F9" title="Light gray"></button>
+            <button type="button" class="swatch" data-c="#0F172A" style="background:#0F172A" title="Dark navy"></button>
+            <button type="button" class="swatch" data-c="#1E293B" style="background:#1E293B" title="Slate"></button>
+            <button type="button" class="swatch" data-c="#2563EB" style="background:#2563EB" title="Blue"></button>
+            <button type="button" class="swatch" data-c="#0D9488" style="background:#0D9488" title="Teal"></button>
+            <button type="button" class="swatch" data-c="#B91C1C" style="background:#B91C1C" title="Red"></button>
+            <button type="button" class="swatch" data-c="#D97706" style="background:#D97706" title="Amber"></button>
+            <button type="button" class="swatch" data-c="#7C3AED" style="background:#7C3AED" title="Purple"></button>
+            <button type="button" class="swatch" data-c="#059669" style="background:#059669" title="Green"></button>
+            <label class="swatch-custom-wrap" title="Pick a custom color">
+              <input type="color" class="swatch-custom" value="#B71C1C">
+              <svg viewBox="0 0 16 16" width="11" height="11"><path d="M8 3v10M3 8h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </label>
+          </div>
+          <input type="text" id="statusBarColor" class="c-hex" value="#B71C1C" maxlength="7" autocomplete="off">
+          <small class="field-hint">Suggested above — tap one, or pick your own with + / hex code</small>
+        </div>
+      </div>
+
+      <div class="color-field">
+        <span class="c-label">App background color</span>
+        <div class="swatch-row" data-for="bgColor">
+          <button type="button" class="swatch" data-c="#FFFFFF" style="background:#FFFFFF" title="White"></button>
+          <button type="button" class="swatch" data-c="#F8FAFC" style="background:#F8FAFC" title="Off-white"></button>
+          <button type="button" class="swatch" data-c="#F1F5F9" style="background:#F1F5F9" title="Light gray"></button>
+          <button type="button" class="swatch" data-c="#EFF6FF" style="background:#EFF6FF" title="Light blue"></button>
+          <button type="button" class="swatch" data-c="#ECFDF5" style="background:#ECFDF5" title="Mint"></button>
+          <button type="button" class="swatch" data-c="#FEFCE8" style="background:#FEFCE8" title="Cream"></button>
+          <button type="button" class="swatch" data-c="#FDF2F8" style="background:#FDF2F8" title="Rose"></button>
+          <button type="button" class="swatch" data-c="#FFF7ED" style="background:#FFF7ED" title="Peach"></button>
+          <button type="button" class="swatch" data-c="#0F172A" style="background:#0F172A" title="Dark navy"></button>
+          <button type="button" class="swatch" data-c="#000000" style="background:#000000" title="Black"></button>
+          <label class="swatch-custom-wrap" title="Pick a custom color">
+            <input type="color" class="swatch-custom" value="#FFFFFF">
+            <svg viewBox="0 0 16 16" width="11" height="11"><path d="M8 3v10M3 8h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </label>
+        </div>
+        <input type="text" id="bgColor" class="c-hex" value="#FFFFFF" maxlength="7" autocomplete="off">
+        <small class="field-hint">Shown while pages load &amp; behind the web view</small>
+      </div>
+
+      <div class="perm-head">
+        <svg viewBox="0 0 28 28" width="20" height="20" aria-hidden="true">
+          <g class="svg-pulse">
+            <path d="M8 6h12M8 14h12M8 22h12" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="5" cy="6" r="1.6" fill="#2563EB"/><circle cx="5" cy="14" r="1.6" fill="#2563EB"/><circle cx="5" cy="22" r="1.6" fill="#2563EB"/>
+          </g>
+        </svg>
+        Behavior
+      </div>
+      <div class="toggle-grid">
+        <label class="toggle">
+          <input type="checkbox" id="fullscreen">
+          <span class="slider"></span>
+          <span class="toggle-text">Full screen</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="showTitleBar">
+          <span class="slider"></span>
+          <span class="toggle-text">Title bar</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="allowZoom" checked>
+          <span class="slider"></span>
+          <span class="toggle-text">Allow zoom</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="allowLongPress" checked>
+          <span class="slider"></span>
+          <span class="toggle-text">Long press</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="showLoading" checked>
+          <span class="slider"></span>
+          <span class="toggle-text">Loading bar</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="mediaAutoplay" checked>
+          <span class="slider"></span>
+          <span class="toggle-text">Media autoplay</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="pcMode">
+          <span class="slider"></span>
+          <span class="toggle-text">PC mode</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="pullRefresh" checked>
+          <span class="slider"></span>
+          <span class="toggle-text">Pull to refresh</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="jsDialogs" checked>
+          <span class="slider"></span>
+          <span class="toggle-text">JS dialogs <small>alert / confirm</small></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="keepAwake">
+          <span class="slider"></span>
+          <span class="toggle-text">Keep screen awake</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="clearCacheExit">
+          <span class="slider"></span>
+          <span class="toggle-text">Clear cache on exit</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="extLinksBrowser">
+          <span class="slider"></span>
+          <span class="toggle-text">External links in browser</span>
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label>
+          Font scale <small>(%)</small>
+          <input type="number" id="textZoom" value="100" min="50" max="200" step="5" autocomplete="off">
+        </label>
+        <label>
+          Custom user agent <i>(optional)</i>
+          <input type="text" id="customUA" placeholder="MyApp/1.0" maxlength="300" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="perm-head">
+        <svg viewBox="0 0 28 28" width="20" height="20" aria-hidden="true">
+          <g class="svg-pulse">
+            <path d="M14 3l9 3.5v6.2c0 5.6-3.8 9.6-9 11.3-5.2-1.7-9-5.7-9-11.3V6.5z" fill="#EFF6FF" stroke="#2563EB" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M10 14l3 3 5.5-6" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </svg>
+        Permissions
+      </div>
+      <div class="toggle-grid">
+        <label class="toggle">
+          <input type="checkbox" id="permCamera">
+          <span class="slider"></span>
+          <span class="toggle-text">Camera</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="permMic">
+          <span class="slider"></span>
+          <span class="toggle-text">Microphone</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="permLocation">
+          <span class="slider"></span>
+          <span class="toggle-text">Location</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="permStorage">
+          <span class="slider"></span>
+          <span class="toggle-text">Files (storage)</span>
+        </label>
+      </div>
+    </section>
+
+  <!-- STEP: ADS -->
+  <section class="card step-pane hidden" data-step="ads">
+      <h2>
+        <svg class="sec-ico" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+          <rect x="4" y="6" width="20" height="16" rx="3" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+          <rect class="svg-pulse" x="8" y="10" width="12" height="8" rx="1.5" fill="#2563EB" opacity=".55"/>
+          <path d="M10 21v2M18 21v2" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Ads
+      </h2>
+      <label>
+        AdMob App ID
+        <input type="text" id="admobAppId" placeholder="ca-app-pub-…~…" autocomplete="off">
+      </label>
+      <label class="toggle">
+        <input type="checkbox" id="adsEnabled">
+        <span class="slider"></span>
+        <span class="toggle-text">Banner ads</span>
+      </label>
+      <div id="adsFields" class="hidden sub-fields">
+        <label>
+          Banner ID
+          <input type="text" id="admobBannerId" placeholder="ca-app-pub-…/…" autocomplete="off">
+        </label>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="adsInter">
+        <span class="slider"></span>
+        <span class="toggle-text">Interstitial ads <small>full-screen when app opens</small></span>
+      </label>
+      <div id="interFields" class="hidden sub-fields">
+        <div class="grid-2">
+          <label>
+            Interstitial ID
+            <input type="text" id="admobInterId" placeholder="ca-app-pub-…/…" autocomplete="off">
+          </label>
+          <label>
+            Repeat <small>(minutes)</small>
+            <input type="text" id="interInterval" value="0" placeholder="0" autocomplete="off">
+          </label>
+        </div>
+      </div>
+      <p class="hint">Empty IDs = Google test ads · ZIP projects also work — banner appears at the bottom of every activity and interstitial full-screen, no code changes needed</p>
+    </section>
+
+  <!-- STEP: PUSH -->
+  <section class="card step-pane hidden" data-step="push">
+      <h2>
+        <svg class="sec-ico" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+          <g class="svg-shake">
+            <path d="M14 4a7 7 0 0 1 7 7v4l2 3H5l2-3v-4a7 7 0 0 1 7-7z" fill="#EFF6FF" stroke="#2563EB" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12 21a2.2 2.2 0 0 0 4 0" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </svg>
+        Push
+      </h2>
+      <label class="toggle">
+        <input type="checkbox" id="pushEnabled">
+        <span class="slider"></span>
+        <span class="toggle-text">Firebase notifications</span>
+      </label>
+      <div id="pushFields" class="hidden sub-fields">
+        <p class="hint">Upload the <code>google-services.json</code> file from your Firebase project — the notification service, permission and Gradle config are added automatically (also for ZIP projects). The file must be for the same package name you enter in App info — add an Android app with that package in Firebase first (Project settings → Your apps).</p>
+        <label class="file-upload">
+          <input type="file" id="gservices" accept=".json,application/json">
+          <span class="file-box" id="gservicesBox">
+            <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+              <g class="svg-shake">
+                <path d="M20 7a9 9 0 0 1 9 9v5l2.6 4H8.4L11 21v-5a9 9 0 0 1 9-9z" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M17 28a3 3 0 0 0 6 0" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round"/>
+              </g>
+            </svg>
+            <b>google-services.json</b>
+            <small>from Firebase Console</small>
+          </span>
+        </label>
+      </div>
+    </section>
+
+  <!-- STEP: ICON & SPLASH -->
+  <section class="card step-pane hidden" data-step="icon">
+      <h2>
+        <svg class="sec-ico" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+          <rect x="3" y="5" width="22" height="18" rx="3" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+          <circle class="svg-pulse" cx="10" cy="11" r="2" fill="#f59e0b"/>
+          <path d="M6 20l6-6 4 4 3-3 3 3" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Icon &amp; Splash
+      </h2>
+      <div class="color-field">
+        <span class="c-label">App icon <b class="req">*</b></span>
+        <label class="file-upload">
+          <input type="file" id="appIcon" accept="image/png,image/jpeg">
+          <span class="file-box" id="appIconBox">
+            <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+              <rect x="6" y="8" width="28" height="24" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.4"/>
+              <circle class="svg-pulse" cx="14" cy="16" r="3" fill="#f59e0b"/>
+              <path d="M10 29l8-8 5 5 4-4 5 5" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <b>Click to upload your icon</b>
+            <small>PNG / JPG · max 2 MB · auto-resized</small>
+          </span>
+        </label>
+        <small class="field-hint">Required — the app cannot be built without an icon.</small>
+      </div>
+
+      <div class="perm-head">
+        <svg viewBox="0 0 28 28" width="20" height="20" aria-hidden="true">
+          <g class="svg-pulse">
+            <rect x="6" y="4" width="16" height="20" rx="3" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+            <path d="M11 10h6M11 14h6M11 18h3" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </svg>
+        Splash screen <small>(optional)</small>
+      </div>
+      <div class="sub-fields">
+        <label>
+          Duration <small>(seconds, 0 = no splash)</small>
+          <input type="number" id="splashSeconds" value="2" min="0" max="10" step="1" autocomplete="off">
+        </label>
+        <label class="file-upload">
+          <input type="file" id="splashImg" accept="image/png,image/jpeg">
+          <span class="file-box" id="splashImgBox">
+            <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+              <path class="sparkle" d="M20 6l2.2 5.8L28 14l-5.8 2.2L20 22l-2.2-5.8L12 14l5.8-2.2z" fill="#f59e0b"/>
+              <path class="sparkle d2" d="M29 22l1.4 3.6L34 27l-3.6 1.4L29 32l-1.4-3.6L24 27l3.6-1.4z" fill="#2563EB"/>
+            </svg>
+            <b>Splash image <i>(optional)</i></b>
+            <small>falls back to icon</small>
+          </span>
+        </label>
+        <div class="color-field">
+          <span class="c-label">Splash background color</span>
+          <div class="swatch-row" data-for="splashColor">
+            <button type="button" class="swatch" data-c="#FFFFFF" style="background:#FFFFFF" title="White"></button>
+            <button type="button" class="swatch" data-c="#F8FAFC" style="background:#F8FAFC" title="Off-white"></button>
+            <button type="button" class="swatch" data-c="#EFF6FF" style="background:#EFF6FF" title="Light blue"></button>
+            <button type="button" class="swatch" data-c="#ECFDF5" style="background:#ECFDF5" title="Mint"></button>
+            <button type="button" class="swatch" data-c="#0F172A" style="background:#0F172A" title="Dark navy"></button>
+            <button type="button" class="swatch" data-c="#000000" style="background:#000000" title="Black"></button>
+            <button type="button" class="swatch" data-c="#2563EB" style="background:#2563EB" title="Blue"></button>
+            <button type="button" class="swatch" data-c="#D97706" style="background:#D97706" title="Amber"></button>
+            <label class="swatch-custom-wrap" title="Pick a custom color">
+              <input type="color" class="swatch-custom" value="#FFFFFF">
+              <svg viewBox="0 0 16 16" width="11" height="11"><path d="M8 3v10M3 8h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </label>
+          </div>
+          <input type="text" id="splashColor" class="c-hex" value="#FFFFFF" maxlength="7" autocomplete="off">
+        </div>
+      </div>
+    </section>
+
+  <!-- STEP: SIGNING -->
+  <section class="card step-pane hidden" data-step="signing">
+      <h2>
+        <svg class="sec-ico" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+          <g class="key-spin">
+            <circle cx="10" cy="14" r="5" fill="none" stroke="#2563EB" stroke-width="2.6"/>
+            <path d="M15 14h9M21 14v4M24 14v3" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+        </svg>
+        Signing
+      </h2>
+      <label class="toggle">
+        <input type="checkbox" id="signingEnabled">
+        <span class="slider"></span>
+        <span class="toggle-text">Release sign <small>+ .aab</small></span>
+      </label>
+      <div id="signingFields" class="hidden sub-fields">
+        <div class="sign-mode-row">
+          <label class="sign-mode">
+            <input type="radio" name="signMode" value="upload" checked>
+            <span class="sign-mode-box">
+              <b>I have a keystore file</b>
+              <small>upload .jks / .keystore</small>
+            </span>
+          </label>
+          <label class="sign-mode">
+            <input type="radio" name="signMode" value="create">
+            <span class="sign-mode-box">
+              <b>Create a new keystore</b>
+              <small>we generate it for you</small>
+            </span>
+          </label>
+        </div>
+
+        <div id="signUpload" class="sign-block">
+          <label class="file-upload">
+            <input type="file" id="keystoreFile" accept=".jks,.keystore,application/octet-stream">
+            <span class="file-box" id="keystoreBox">
+              <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+                <g class="key-spin">
+                  <circle cx="13" cy="18" r="7" fill="none" stroke="#2563EB" stroke-width="3"/>
+                  <path d="M20 18h13M27 18v5M30 18v4" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
+                </g>
+              </svg>
+              <b>Keystore</b>
+              <small>.jks / .keystore · max 1 MB</small>
+            </span>
+          </label>
+        </div>
+
+        <div id="signCreate" class="sign-block hidden">
+          <p class="hint">A new signing key will be generated during the build with this info — keep the passwords safe, updates must be signed with the same key.</p>
+        </div>
+
+        <div class="grid-2">
+          <label>
+            Password
+            <input type="password" id="keystorePassword" autocomplete="new-password">
+          </label>
+          <label>
+            Alias
+            <input type="text" id="keyAlias" autocomplete="off">
+          </label>
+        </div>
+        <label>
+          Key password <small>(blank = same)</small>
+          <input type="password" id="keyPassword" autocomplete="new-password">
+        </label>
+        <p class="hint warn">Passwords: min 6 chars, no spaces or special shell characters (&quot; ' $ ` \ ; | &amp; &lt; &gt;)</p>
+        <p class="hint warn">Deleted from the repo after the build</p>
+      </div>
+    </section>
+
+  <!-- STEP: REVIEW & BUILD -->
+  <section class="card step-pane hidden" data-step="review">
+    <h2>
+      <svg class="sec-ico" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+        <circle cx="14" cy="14" r="11" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <path class="svg-pop" d="M9.5 14.5l3 3 6-7" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Review &amp; build
+    </h2>
+
+    <div id="reviewSummary" class="review-list"></div>
+
+    <button id="buildBtn" class="btn primary build-now">
+      <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><g class="svg-spin"><path d="M11 3a8 8 0 1 1-8 8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M3 11l-2.4-2M3 11l3 .8" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></g></svg>
+      Build APK
+    </button>
+
+    <section id="status" class="card status-card hidden">
+      <div class="status-line">
+        <span id="statusIcon" class="status-ico"></span>
+        <div>
+          <div id="statusText">Starting…</div>
+          <div id="statusDetail" class="hint"></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step" id="step-queue">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3v10m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 17h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span>Upload</span>
+        </div>
+        <div class="step" id="step-run">
+          <svg viewBox="0 0 24 24" width="20" height="20"><g class="gear-spin"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g></svg>
+          <span>Build</span>
+        </div>
+        <div class="step" id="step-final">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 4v10m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="5" y="18" width="14" height="3" rx="1.5" fill="currentColor"/></svg>
+          <span>Download</span>
+        </div>
+      </div>
+      <a id="downloadBtn" class="btn success hidden" href="#">Download APK</a>
+      <a id="downloadAabBtn" class="btn violet hidden" href="#">Download AAB</a>
+      <p class="hint center">Email link is sent when ready</p>
+    </section>
+  </section>
+
+  <div class="wiz-nav">
+    <button id="wizBack" class="btn-ghost" type="button">← Back</button>
+    <button id="wizNext" class="btn primary" type="button">Next →</button>
+  </div>
+
+</div><!-- /viewWizard -->
+
+</main>
+
+<footer>Bongo APK Builder</footer>
+
+<!-- ================= AUTH MODAL (appears only when building) ================= -->
+<div id="authModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button id="authClose" class="modal-close" type="button" title="Close">✕</button>
+    <div id="authFields">
+      <div class="auth-ico">
+        <svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" fill="#EFF6FF"/>
+          <g class="svg-shake">
+            <circle cx="24" cy="19" r="6" fill="#2563EB"/>
+            <path d="M13 36c1.8-6 5.8-9 11-9s9.2 3 11 9" fill="none" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <p id="authNote" class="auth-note hidden"></p>
+      <div class="pill-switch">
+        <button id="authModeLogin" class="pill active" type="button">Log in</button>
+        <button id="authModeRegister" class="pill" type="button">Sign up</button>
+      </div>
+      <label>
+        Email
+        <input type="email" id="authEmail" placeholder="you@gmail.com" autocomplete="email">
+      </label>
+      <label>
+        Password
+        <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password">
+      </label>
+      <button id="loginBtn" class="btn primary btn-auth">Log in</button>
+      <button id="registerBtn" class="btn primary btn-auth hidden">Create account</button>
+      <p id="authError" class="form-error"></p>
+      <p class="hint center">Download link is emailed to this address</p>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Keep secrets and build artifacts out of the Docker context
+.git
+.github
+.gradle
+**/build
+**/classes
+**/data
+**/logs
+**/ui-backup*
+**/gen6
+**/gen7
+webbuilder/config.properties
+webbuilder/sources.txt
+*.class
+
+# Legacy on-device Android app — not used by the web service
+app/
+gradle/
+gradlew
+gradlew.bat
+build.gradle
+settings.gradle
+gradle.properties
+local.properties
+lib.jar
+README.md
+HOW_TO_USE_BN.md
+webbuilder/README-BN.md
+webbuilder/run.bat
+webbuilder/START.bat
+webbuilder/start-server.ps1
+webbuilder/watchdog.ps1
