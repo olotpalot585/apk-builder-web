@@ -38,12 +38,18 @@ public class GitHubConnect {
     }
 
     public String authorizeUrl(String state) {
-        String redirect = cfg.oauthRedirectUri.isBlank()
-                ? "http://localhost:" + cfg.port + "/api/github/callback" : cfg.oauthRedirectUri;
+        String redirect = callbackUrl();
         return "https://github.com/login/oauth/authorize?client_id=" + enc(cfg.githubClientId)
                 + "&redirect_uri=" + enc(redirect)
                 + "&scope=" + enc("repo read:user")
                 + "&state=" + enc(state);
+    }
+
+    /** OAuth callback — PUBLIC_BASE_URL/config value; no hardcoded host. */
+    private String callbackUrl() {
+        if (!cfg.oauthRedirectUri.isBlank()) return cfg.oauthRedirectUri;
+        String base = cfg.publicBaseUrl.replaceAll("/+$", "");
+        return base + "/api/github/callback";
     }
 
     /** code → access token + GitHub login। Token frontend-এ ফেরত দেওয়া হয় না। */
@@ -52,8 +58,7 @@ public class GitHubConnect {
         String body = "client_id=" + enc(cfg.githubClientId)
                 + "&client_secret=" + enc(cfg.githubClientSecret)
                 + "&code=" + enc(code)
-                + "&redirect_uri=" + enc(cfg.oauthRedirectUri.isBlank()
-                    ? "http://localhost:" + cfg.port + "/api/github/callback" : cfg.oauthRedirectUri);
+                + "&redirect_uri=" + enc(callbackUrl());
         HttpRequest req = HttpRequest.newBuilder(URI.create("https://github.com/login/oauth/access_token"))
                 .header("Accept", "application/json")
                 .header("Content-Type", "application/x-www-form-urlencoded")

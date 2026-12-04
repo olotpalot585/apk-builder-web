@@ -855,16 +855,17 @@ public class Main {
     // -------------------------------------------------------------------- send
 
     private static void send(HttpExchange ex, int status, String type, String body) throws IOException {
-        byte[] data = body.getBytes(StandardCharsets.UTF_8);
-        ex.getResponseHeaders().set("Content-Type", type);
-        ex.sendResponseHeaders(status, data.length);
-        try (OutputStream os = ex.getResponseBody()) {
-            os.write(data);
-        }
+        send(ex, status, type, body.getBytes(StandardCharsets.UTF_8));
     }
 
     private static void send(HttpExchange ex, int status, String type, byte[] data) throws IOException {
         ex.getResponseHeaders().set("Content-Type", type);
+        // HEAD: headers only — no body, no content length from sendResponseHeaders.
+        if ("HEAD".equals(ex.getRequestMethod())) {
+            ex.getResponseHeaders().set("Content-Length", String.valueOf(data.length));
+            ex.sendResponseHeaders(status, -1);
+            return;
+        }
         ex.sendResponseHeaders(status, data.length);
         try (OutputStream os = ex.getResponseBody()) {
             os.write(data);
