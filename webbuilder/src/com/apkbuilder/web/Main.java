@@ -688,7 +688,6 @@ public class Main {
             if (zip.length > MAX_ZIP_BYTES) throw new IllegalArgumentException("ZIP File too large (max 40 MB)");
 
             br.mode = "source";
-            br.sourceZip = zip;
             br.buildId = UUID.randomUUID().toString().substring(0, 8);
             System.out.println("🔨 Build [" + br.buildId + "] " + br.appName + " (" + br.packageName
                     + ") ← code ZIP (" + (zip.length / 1024) + " KB)"
@@ -696,13 +695,26 @@ public class Main {
                     + (br.iconBytes != null ? " [icon]" : "") + (br.splash ? " [splash]" : "")
                     + (br.signing ? " [sign]" : "") + " by " + owner);
 
-            Map<String, byte[]> project = SourceTemplate.generate(br);
-            byte[] projectZip = SourceTemplate.zipProject(project);
-            System.out.println("   → " + project.size() + " ফাইল জেনারেট হয়েছে, "
-                    + (projectZip.length / 1024) + " KB ZIP");
-
             String dir = "projects/" + br.buildId + "/";
-            gh.putFile(dir + "source.zip", projectZip, "APK build " + br.buildId + ": source.zip");
+            Map<String, byte[]> flat = RepoProject.extractFlat(zip);
+            String type = RepoProject.detect(flat);
+            if (RepoProject.WEB.equals(type)) {
+                // Flutter web / Ionic / Capacitor / React static build — WebView app
+                Map<String, byte[]> files = RepoProject.generate(br, flat, RepoProject.WEB);
+                for (Map.Entry<String, byte[]> f : files.entrySet()) {
+                    gh.putFile(dir + f.getKey(), f.getValue(), "APK build " + br.buildId + ": " + f.getKey());
+                }
+            } else {
+                if (!RepoProject.ANDROID.equals(type)) {
+                    throw new IllegalArgumentException(RepoProject.supportMessage(type));
+                }
+                br.sourceZip = zip;
+                Map<String, byte[]> project = SourceTemplate.generate(br);
+                byte[] projectZip = SourceTemplate.zipProject(project);
+                System.out.println("   → " + project.size() + " ফাইল জেনারেট হয়েছে, "
+                        + (projectZip.length / 1024) + " KB ZIP");
+                gh.putFile(dir + "source.zip", projectZip, "APK build " + br.buildId + ": source.zip");
+            }
             gh.dispatch(br.buildId);
             send(ex, 200, "application/json; charset=utf-8", jobs.statusJson(jobs.create(br, owner)));
         } catch (IllegalArgumentException e) {

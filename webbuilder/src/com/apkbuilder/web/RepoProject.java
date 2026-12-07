@@ -3,7 +3,7 @@ package com.apkbuilder.web;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
@@ -60,41 +60,85 @@ public final class RepoProject {
 
     private static boolean skip(String p) {
         String s = "/" + p.toLowerCase(Locale.ROOT) + "/";
-        return s.contains("/.git/") || s.contains("/build/") || s.contains("/.gradle/")
-                || s.contains("/node_modules/") || s.contains("/test/") || s.contains("/androidtest/")
+        boolean webBuild = s.contains("/build/web/") || s.contains("/dist/") || s.contains("/www/");
+        return s.contains("/.git/") || (s.contains("/build/") && !webBuild)
+                || s.contains("/.gradle/") || s.contains("/node_modules/")
+                || s.contains("/test/") || s.contains("/androidtest/")
                 || p.endsWith(".iml") || p.equals("local.properties") || p.contains("/.");
+    }
+
+    /** user-এরUpload করা ZIP — codeload root নেই, পথ যেমন আছে তেমনি রাখি। */
+    public static Map<String, byte[]> extractFlat(byte[] zip) throws IOException {
+        Map<String, byte[]> out = new TreeMap<>();
+        try (ZipInputStream zin = new ZipInputStream(new ByteArrayInputStream(zip))) {
+            ZipEntry e;
+            while ((e = zin.getNextEntry()) != null) {
+                if (e.isDirectory()) continue;
+                String name = e.getName().replace('\\', '/');
+                while (name.startsWith("./")) name = name.substring(2);
+                if (name.isEmpty() || name.startsWith("/") || name.contains("..") || skip(name)) continue;
+                java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = zin.read(buf)) > 0) bos.write(buf, 0, n);
+                out.put(name, bos.toByteArray());
+            }
+        }
+        return out;
+    }
+
+    /** index.html কোন folder-এ আছে (Flutter/Ionic/Capacitor/React web build-ও চিনে)। */
+    public static String webRoot(Map<String, byte[]> files) {
+        ArrayList<String> roots = new ArrayList<>();
+        for (String p : files.keySet()) {
+            String low = p.toLowerCase(Locale.ROOT);
+            if (!low.endsWith("index.html")) continue;
+            String root = p.substring(0, p.length() - "index.html".length());
+            while (root.endsWith("/")) root = root.substring(0, root.length() - 1);
+            if (!roots.contains(root)) roots.add(root);
+        }
+        for (String known : new String[]{"build/web", "www", "dist", "build", "public", "out"}) {
+            for (String r : roots) if (r.equalsIgnoreCase(known)) return r;
+        }
+        String best = null;
+        for (String r : roots) if (best == null || r.length() < best.length()) best = r;
+        return best;
     }
 
     /** project type detect — support না করা framework-কে পরিষ্কারভাবে বলা যাবে। */
     public static String detect(Map<String, byte[]> files) {
-        Map<String, byte[]> lower = new HashMap<>();
-        for (Map.Entry<String, byte[]> f : files.entrySet()) {
-            lower.put(f.getKey().toLowerCase(Locale.ROOT), f.getValue());
+        String web = webRoot(files);
+        boolean knownWebBuild = web != null && java.util.Arrays.asList(
+                "build/web", "www", "dist", "build", "public", "out").contains(web.toLowerCase(Locale.ROOT));
+        if (knownWebBuild) return WEB;
+
+        for (String p : files.keySet()) {
+            String l = p.toLowerCase(Locale.ROOT);
+            if (l.equals("settings.gradle") || l.equals("settings.gradle.kts")
+                    || l.endsWith("/settings.gradle") || l.endsWith("/build.gradle")
+                    || l.endsWith("/build.gradle.kts")) return ANDROID;
         }
-        for (String p : lower.keySet()) {
-            if (p.endsWith("/pubspec.yaml") || p.equals("pubspec.yaml")) return FLUTTER;
-            if (p.endsWith("capacitor.config.json") || p.endsWith("capacitor.config.ts")) return CAPACITOR;
-            if (p.endsWith("ionic.config.json")) return IONIC;
+        if (web != null) return WEB;
+
+        for (String p : files.keySet()) {
+            String l = p.toLowerCase(Locale.ROOT);
+            if (l.endsWith("/pubspec.yaml") || l.equals("pubspec.yaml")) return FLUTTER;
+            if (l.endsWith("capacitor.config.json") || l.endsWith("capacitor.config.ts")) return CAPACITOR;
+            if (l.endsWith("ionic.config.json")) return IONIC;
         }
-        byte[] pkg = lower.get("package.json");
+        byte[] pkg = files.get("package.json");
         if (pkg != null && new String(pkg, StandardCharsets.UTF_8).contains("react-native")) return REACT_NATIVE;
-        for (String p : lower.keySet()) {
-            if (p.equals("settings.gradle") || p.equals("settings.gradle.kts")
-                    || p.endsWith("/settings.gradle") || p.endsWith("/build.gradle")
-                    || p.endsWith("/build.gradle.kts")) return ANDROID;
-        }
-        for (String p : lower.keySet()) if (p.equals("index.html") || p.endsWith("/index.html")) return WEB;
         return UNKNOWN;
     }
 
     /** UI-তে দেখানোর জন্য support ম্যাসেজ। */
     public static String supportMessage(String type) {
         switch (type) {
-            case FLUTTER: return "Flutter project — এখন support করা হয় না। Flutter-এর জন্য flutter build apk ব্যবহার করো।";
-            case REACT_NATIVE: return "React Native project — এখন support করা হয় না।";
-            case CAPACITOR: return "Capacitor project — এখন support করা হয় না। WEB dist folder-টি আলাদা করে upload করলে WebView APK বানানো যাবে।";
-            case IONIC: return "Ionic project — এখন support করা হয় না।";
-            case UNKNOWN: return "Project type শনাক্ত করা যায়নি — index.html (web) বা Gradle (Android) file রাখো।";
+            case FLUTTER: return "Flutter native project — এখন support করা হয় না। 'flutter build web' চালিয়ে build/web folder-টি upload করলে WebView APK বানানো যাবে।";
+            case REACT_NATIVE: return "React Native native project — এখন support করা হয় না। ওয়েব build (dist/) থাকলে সেটি upload করো।";
+            case CAPACITOR: return "Capacitor native project — এখন support করা হয় না। www/ বা dist/ static folder upload করলে WebView APK বানানো যাবে।";
+            case IONIC: return "Ionic native project — এখন support করা হয় না। www/ বা dist/ static folder upload করলে WebView APK বানানো যাবে।";
+            case UNKNOWN: return "Project type শনাক্ত করা যায়নি — index.html (web) বা Gradle (Android) file রাখো। Backend কোড (Python/PHP/Node) APK হয় না; Website link mode ব্যবহার করো।";
             default: return "";
         }
     }
@@ -105,8 +149,16 @@ public final class RepoProject {
         if (WEB.equals(type)) {
             r.websiteUrl = "file:///android_asset/index.html";
             Map<String, byte[]> files = WebViewTemplate.generate(r);
+            String web = webRoot(repo);
+            String prefix = (web == null || web.isEmpty() || web.equals(".")) ? "" : web + "/";
             for (Map.Entry<String, byte[]> f : repo.entrySet()) {
-                files.put("app/src/main/assets/" + f.getKey(), f.getValue());
+                String key = f.getKey();
+                if (!prefix.isEmpty()) {
+                    if (!key.startsWith(prefix)) continue;
+                    key = key.substring(prefix.length());
+                }
+                if (key.isEmpty()) continue;
+                files.put("app/src/main/assets/" + key, f.getValue());
             }
             return files;
         }
