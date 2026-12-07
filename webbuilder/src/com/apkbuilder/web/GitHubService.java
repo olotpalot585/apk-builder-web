@@ -166,12 +166,23 @@ public class GitHubService {
 
     // --------------------------------------------------------------- put files
 
-    /** একটা ফাইল repo-তে push করে (commit)। */
+    /** একটা ফাইল repo-তে push করে (commit)। 409 conflict-এ কয়েকবার retry করে। */
     public void putFile(String path, byte[] content, String message) throws IOException, InterruptedException {
         String b64 = Base64.getEncoder().encodeToString(content);
         String body = "{\"message\":\"" + JsonUtil.esc(message) + "\",\"branch\":\"" + cfg.branch
                 + "\",\"content\":\"" + b64 + "\"}";
-        call("PUT", repoPath("/contents/" + encodePath(path)), body);
+        IOException last = null;
+        for (int attempt = 0; attempt < 5; attempt++) {
+            try {
+                call("PUT", repoPath("/contents/" + encodePath(path)), body);
+                return;
+            } catch (IOException e) {
+                last = e;
+                if (!e.getMessage().contains("409") && !e.getMessage().contains("422")) throw e;
+                Thread.sleep(400L * (attempt + 1)); // backoff — repo commit race
+            }
+        }
+        throw last;
     }
 
     // ---------------------------------------------------------------- dispatch
