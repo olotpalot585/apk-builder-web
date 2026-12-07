@@ -207,7 +207,7 @@ public final class SourceTemplate {
         boolean materialUsed = false, viewpagerUsed = false, swipeUsed = false;
         boolean compose = false, room = false, navCompose = false, navOther = false,
                 recyclerview = false, constraintUsed = false, fragmentUsed = false,
-                viewpager2Used = false, kaptRoom = false;
+                viewpager2Used = false, kaptRoom = false, litert = false;
         StringBuilder extraDeps = new StringBuilder();   // scan থেকে পাওয়া dependency লাইন
         Set<String> declared = new HashSet<>(javaPackages.values());
         declared.addAll(ktPackages.values());
@@ -230,6 +230,7 @@ public final class SourceTemplate {
                     case "viewpager2": viewpager2Used = true; break;
                     case "navcompose": navCompose = true; compose = true; break;
                     case "navother": navOther = true; break;
+                    case "litert": litert = true; break;
                 }
                 continue;
             }
@@ -383,7 +384,7 @@ public final class SourceTemplate {
         files.put("build.gradle", t(
                 "plugins {\n"
               + "    id 'com.android.application' version '8.5.2' apply false\n"
-              + (kotlinUsed ? "    id 'org.jetbrains.kotlin.android' version '1.9.24' apply false\n" : "")
+              + (kotlinUsed ? "    id 'org.jetbrains.kotlin.android' version '" + (litert ? "2.3.0" : "1.9.24") + "' apply false\n" : "")
               + (kotlinUsed && room ? "    id 'org.jetbrains.kotlin.kapt' version '1.9.24' apply false\n" : "")
               + (push ? "    id 'com.google.gms.google-services' version '4.4.2' apply false\n" : "")
               + "}\n"));
@@ -408,7 +409,7 @@ public final class SourceTemplate {
               + "\n"
               + "    defaultConfig {\n"
               + "        applicationId \"" + pkg + "\"\n"
-              + "        minSdk 21\n"
+              + "        minSdk " + (litert ? 23 : 21) + "\n"
               + "        targetSdk 34\n"
               + "        versionCode 1\n"
               + "        versionName \"" + r.versionName + "\"\n"
@@ -442,7 +443,7 @@ public final class SourceTemplate {
               + "configurations.all {\n"
               + "    resolutionStrategy {\n"
               + (kotlinUsed
-                  ? "        force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'\n"
+                  ? "        force 'org.jetbrains.kotlin:kotlin-stdlib:" + (litert ? "2.3.0" : "1.9.24") + "'\n"
                     + "        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24'\n"
                     + "        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24'\n"
                   : "        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'\n"
@@ -482,6 +483,7 @@ public final class SourceTemplate {
               + (ads ? "    implementation 'com.google.android.gms:play-services-ads:23.3.0'\n" : "")
               + (push ? "    implementation platform('com.google.firebase:firebase-bom:33.7.0')\n"
                        + "    implementation 'com.google.firebase:firebase-messaging'\n" : "")
+              + (litert ? "    implementation 'com.google.ai.edge.litert:litert:2.1.4'\n" : "")
               + extraDeps
               + "}\n"));
 
@@ -814,6 +816,9 @@ public final class SourceTemplate {
             {"androidx.datastore.", "androidx.datastore:datastore-preferences:1.1.1"},
             {"androidx.sqlite.ktx.", "androidx.sqlite:sqlite-ktx:2.4.0"},
             {"androidx.sqlite.", "androidx.sqlite:sqlite:2.4.0"},
+            {"com.google.ai.edge.litert.support.", "com.google.ai.edge.litert:litert-support:latest.release"},
+            {"com.google.ai.edge.litertlm.", "com.google.ai.edge.litertlm:litertlm-android:latest.release"},
+            {"com.google.ai.edge.litert.", "!litert"},
             {"com.google.common.", "com.google.guava:guava:33.2.1-android"},
             {"com.google.crypto.tink.", "com.google.crypto.tink:tink-android:1.13.0"},
             {"com.google.zxing.", "com.google.zxing:core:3.5.3"},
