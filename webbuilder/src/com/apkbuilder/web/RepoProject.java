@@ -134,10 +134,10 @@ public final class RepoProject {
     /** UI-তে দেখানোর জন্য support ম্যাসেজ। */
     public static String supportMessage(String type) {
         switch (type) {
-            case FLUTTER: return "Flutter native project — এখন support করা হয় না। 'flutter build web' চালিয়ে build/web folder-টি upload করলে WebView APK বানানো যাবে।";
-            case REACT_NATIVE: return "React Native native project — এখন support করা হয় না। ওয়েব build (dist/) থাকলে সেটি upload করো।";
-            case CAPACITOR: return "Capacitor native project — এখন support করা হয় না। www/ বা dist/ static folder upload করলে WebView APK বানানো যাবে।";
-            case IONIC: return "Ionic native project — এখন support করা হয় না। www/ বা dist/ static folder upload করলে WebView APK বানানো যাবে।";
+            case FLUTTER: return "Flutter project — native APK/AAB build support করা হয়েছে (flutter build)।";
+            case REACT_NATIVE: return "React Native project — native APK/AAB build support করা হয়েছে (Gradle)।";
+            case CAPACITOR: return "Capacitor project — native APK/AAB build support করা হয়েছে (Capacitor + Gradle)।";
+            case IONIC: return "Ionic project — native APK/AAB build support করা হয়েছে (Capacitor + Gradle)।";
             case UNKNOWN: return "Project type শনাক্ত করা যায়নি — index.html (web) বা Gradle (Android) file রাখো। Backend কোড (Python/PHP/Node) APK হয় না; Website link mode ব্যবহার করো।";
             default: return "";
         }
@@ -162,11 +162,14 @@ public final class RepoProject {
             }
             return files;
         }
-        if (!ANDROID.equals(type)) {
+        boolean nativeBuild = FLUTTER.equals(type) || REACT_NATIVE.equals(type)
+                || CAPACITOR.equals(type) || IONIC.equals(type);
+        if (!ANDROID.equals(type) && !nativeBuild) {
             throw new IllegalArgumentException(supportMessage(type));
         }
 
         Map<String, byte[]> files = new TreeMap<>(repo);
+        if (nativeBuild) files.put("bongo-native", type.getBytes(StandardCharsets.UTF_8));
         String module = findModule(repo);
         String base = module.isEmpty() ? "" : module + "/";
         String src = base + "src/main/";
@@ -185,13 +188,14 @@ public final class RepoProject {
             String g = patchGradle(new String(ag, StandardCharsets.UTF_8), r);
             files.put(appGradle, g.getBytes(StandardCharsets.UTF_8));
         }
-        byte[] rootGradle = files.get("build.gradle");
-        if (rootGradle != null) {
+        for (String rootPath : new String[]{"build.gradle", "android/build.gradle", "android/build.gradle.kts"}) {
+            byte[] rootGradle = files.get(rootPath);
+            if (rootGradle == null) continue;
             String g = new String(rootGradle, StandardCharsets.UTF_8);
             if (r.push && !g.contains("com.google.gms.google-services")) {
                 g = insertAfterBlock(g, "plugins {", "    id 'com.google.gms.google-services' version '4.4.2' apply false\n");
             }
-            files.put("build.gradle", g.getBytes(StandardCharsets.UTF_8));
+            files.put(rootPath, g.getBytes(StandardCharsets.UTF_8));
         }
 
         // manifest: permissions, ads app, FCM service, splash launcher

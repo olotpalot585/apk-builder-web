@@ -704,16 +704,19 @@ public class Main {
                 for (Map.Entry<String, byte[]> f : files.entrySet()) {
                     gh.putFile(dir + f.getKey(), f.getValue(), "APK build " + br.buildId + ": " + f.getKey());
                 }
-            } else {
-                if (!RepoProject.ANDROID.equals(type)) {
-                    throw new IllegalArgumentException(RepoProject.supportMessage(type));
-                }
+            } else if (RepoProject.ANDROID.equals(type)) {
                 br.sourceZip = zip;
                 Map<String, byte[]> project = SourceTemplate.generate(br);
                 byte[] projectZip = SourceTemplate.zipProject(project);
                 System.out.println("   → " + project.size() + " ফাইল জেনারেট হয়েছে, "
                         + (projectZip.length / 1024) + " KB ZIP");
                 gh.putFile(dir + "source.zip", projectZip, "APK build " + br.buildId + ": source.zip");
+            } else {
+                // Flutter / React Native / Capacitor / Ionic — native toolchain workflow
+                Map<String, byte[]> files = RepoProject.generate(br, flat, type);
+                for (Map.Entry<String, byte[]> f : files.entrySet()) {
+                    gh.putFile(dir + f.getKey(), f.getValue(), "APK build " + br.buildId + ": " + f.getKey());
+                }
             }
             gh.dispatch(br.buildId);
             send(ex, 200, "application/json; charset=utf-8", jobs.statusJson(jobs.create(br, owner)));
@@ -787,9 +790,6 @@ public class Main {
             byte[] zip = ghConnect.downloadRepo(repo, branch, owner);
             Map<String, byte[]> repoFiles = RepoProject.extract(zip, folder);
             String type = RepoProject.detect(repoFiles);
-            if (!RepoProject.ANDROID.equals(type) && !RepoProject.WEB.equals(type)) {
-                throw new IllegalArgumentException(RepoProject.supportMessage(type));
-            }
             Map<String, byte[]> files = RepoProject.generate(br, repoFiles, type);
             String dir = "projects/" + br.buildId + "/";
             for (Map.Entry<String, byte[]> f : files.entrySet()) {
