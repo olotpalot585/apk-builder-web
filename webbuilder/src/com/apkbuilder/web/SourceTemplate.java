@@ -108,7 +108,7 @@ public final class SourceTemplate {
                     String declaredPkg = packageOfKt(code);
                     if (declaredPkg == null) declaredPkg = pkg;
                     ktPackages.put(cls, declaredPkg);
-                    ktContents.put(cls, rewriteImports(code));
+                    ktContents.put(cls, patchMissingElse(rewriteImports(code)));
                     Matcher m = KOTLIN_ACTIVITY.matcher(code);
                     while (m.find()) {
                         String superCls = m.group(3);
@@ -823,6 +823,97 @@ public final class SourceTemplate {
             {"io.reactivex.rxjava3.", "io.reactivex.rxjava3:rxjava:3.1.8"},
             {"io.reactivex.", "io.reactivex:rxjava:1.3.8"},
     };
+
+    /**
+     * Kotlin-এ "if" কে expression হিসেবে ব্যবহার করলে else বাধ্যতামূলক।
+     * ZIP-এ এমন ভুল থাকলে builder-এই নিরাপদ else যোগ করে দেয় (error() = Nothing,
+     * যেকোনো expected type-এর সাথে compile হয়) — আগে যেটা কখনোই compile হতো না।
+     */
+    static String patchMissingElse(String code) {
+        String[] lines = code.split("\n", -1);
+        boolean changed = false;
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            int at = line.indexOf("if (");
+            if (at < 0 || line.contains("else")) continue;
+            String before = line.substring(0, at).trim();
+            boolean expression = before.endsWith("=") || before.endsWith(",")
+                    || before.endsWith("return") || before.endsWith("->")
+                    || before.matches(".*\\breturn$");
+            boolean statement = before.isEmpty() && line.trim().startsWith("if (");
+            if (!expression && !statement) continue; // "else if" etc. — leave untouched
+
+            // Find the opening brace ON THIS LINE ONLY. Never grab a brace from a later statement.
+            int brace = -1;
+            for (int k = at + 3; k < line.length(); k++) {
+                char c = line.charAt(k);
+                if (c == '/' && k + 1 < line.length() && line.charAt(k + 1) == '/') break;
+                if (c == '{') { brace = k; break; }
+            }
+
+            int endLine = i;
+            if (brace >= 0) {
+                int depth = 0;
+                outer:
+                for (int j = i; j < lines.length; j++) {
+                    String l = lines[j];
+                    String t = l.trim();
+                    if (j > i && (t.startsWith("catch") || t.startsWith("finally"))) break;
+                    for (int k = (j == i ? brace : 0); k < l.length(); k++) {
+                        char c = l.charAt(k);
+                        if (c == '{') depth++;
+                        else if (c == '}') {
+                            depth--;
+                            if (depth == 0) { endLine = j; break outer; }
+                        }
+                    }
+                }
+                if (depth != 0) continue; // unbalanced — safer to leave the source alone
+            }
+
+            // If any `else` exists anywhere in this if-expression, it is valid Kotlin — leave it.
+            StringBuilder span = new StringBuilder();
+            for (int j = i; j <= endLine; j++) span.append(lines[j]).append('\n');
+            if (java.util.regex.Pattern.compile("\\belse\\b").matcher(span).find()) continue;
+
+            if (brace >= 0) {
+                String l = lines[endLine];
+                int idx = l.lastIndexOf('}');
+                if (idx < 0) continue;
+                String fix = expression
+                        ? " else error(\"Bongo Builder: add an else branch\")"
+                        : " else {}";
+                lines[endLine] = l.substring(0, idx + 1) + fix + l.substring(idx + 1);
+            } else {
+                // Single-line if: rewrite as a block so no later line can be damaged.
+                int pDepth = 0, parenEnd = -1;
+                for (int k = at + 3; k < line.length(); k++) {
+                    char c = line.charAt(k);
+                    if (c == '(') pDepth++;
+                    else if (c == ')') {
+                        pDepth--;
+                        if (pDepth == 0) { parenEnd = k; break; }
+                    }
+                }
+                if (parenEnd < 0) continue;
+                int cut = line.length();
+                int comment = line.indexOf("//", parenEnd);
+                if (comment >= 0) cut = comment;
+                int bodyEnd = cut;
+                while (bodyEnd > parenEnd + 1 && Character.isWhitespace(line.charAt(bodyEnd - 1))) bodyEnd--;
+                if (bodyEnd > parenEnd + 1 && line.charAt(bodyEnd - 1) == ',') bodyEnd--;
+                String body = line.substring(parenEnd + 1, bodyEnd).trim();
+                if (body.isEmpty()) continue;
+                String fix = expression
+                        ? " else error(\"Bongo Builder: add an else branch\")"
+                        : " else {}";
+                lines[i] = line.substring(0, parenEnd + 1) + " { " + body + " }" + fix
+                        + line.substring(bodyEnd);
+            }
+            changed = true;
+        }
+        return changed ? String.join("\n", lines) : code;
+    }
 
     private static String baseName(String path) {
         int i = path.lastIndexOf('/');

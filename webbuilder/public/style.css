@@ -312,6 +312,11 @@ label input[type="color"]::-webkit-color-swatch { border: none; border-radius: 7
 .file-box small { color: var(--graphite); font-size: 1rem; }
 .file-box.filled { border-style: solid; border-color: var(--green-pencil); }
 .file-box.filled b::after { content: " ✓"; color: var(--green-pencil); }
+.file-status {
+  display: block; margin-top: 8px; min-height: 24px;
+  font-size: 1rem; color: var(--graphite);
+}
+.file-status:not(:empty)::before { content: "↳ "; color: var(--blue-pencil); }
 
 /* =============== buttons =============== */
 
@@ -697,4 +702,13 @@ footer::before {
   .mode-card { padding: 20px 10px; }
   .review-row .r-k { width: 74px; }
   .btn, .btn-ghost, .mini-btn, .pill { min-height: 46px; }
+}
+
+.toast {
+  position: fixed; right: 18px; bottom: 18px; z-index: 200;
+  max-width: min(380px, calc(100vw - 36px));
+  padding: 14px 18px; font-size: 1rem;
+  background: var(--card); color: var(--line);
+  border: 2px solid var(--line); border-radius: var(--sketch-sm);
+  box-shadow: 4px 4px 0 rgba(43,43,43,.28);
 }

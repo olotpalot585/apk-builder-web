@@ -24,6 +24,7 @@ import java.util.regex.Pattern;
 public class Auth {
 
     private static final Path FILE = Path.of("data", "users.json");
+    private static final Path BACKUP = Path.of("data", "users.json.bak");
     private static final long SESSION_TTL = 7L * 24 * 3600 * 1000; // ৭ দিন
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
@@ -226,7 +227,19 @@ public class Auth {
                         .append("\"}");
             }
             json.append("]");
-            Files.writeString(FILE, json.toString(), StandardCharsets.UTF_8);
+            // Atomic write + one backup copy: a crash/restart cannot leave a half-written file.
+            Files.createDirectories(FILE.getParent());
+            if (Files.exists(FILE)) {
+                Files.copy(FILE, BACKUP, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            Path tmp = FILE.resolveSibling("users.json.tmp");
+            Files.writeString(tmp, json.toString(), StandardCharsets.UTF_8);
+            try {
+                Files.move(tmp, FILE, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.move(tmp, FILE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException e) {
             System.err.println("⚠️ users.json সেভ ব্যর্থ: " + e.getMessage());
         }
@@ -234,10 +247,19 @@ public class Auth {
 
     @SuppressWarnings("unchecked")
     private void load() {
-        if (!Files.exists(FILE)) return;
+        if (Files.exists(FILE) && loadFrom(FILE)) return;
+        if (Files.exists(BACKUP) && loadFrom(BACKUP)) {
+            System.out.println("✓ users.json.bak থেকে accounts পুনরুদ্ধার করা হয়েছে");
+            return;
+        }
+        if (Files.exists(FILE)) System.err.println("⚠️ users.json পড়া যায়নি — backup-ও পাওয়া যায়নি");
+    }
+
+    @SuppressWarnings("unchecked")
+    private boolean loadFrom(Path file) {
         try {
             Map<String, Object> wrapper = JsonUtil.parseObject(
-                    "{\"a\":" + Files.readString(FILE, StandardCharsets.UTF_8) + "}");
+                    "{\"a\":" + Files.readString(file, StandardCharsets.UTF_8) + "}");
             Object raw = wrapper.get("a");
             if (raw instanceof List) {
                 for (Object o : (List<?>) raw) {
@@ -256,8 +278,9 @@ public class Auth {
                     }
                 }
             }
+            return true;
         } catch (Exception e) {
-            System.err.println("⚠️ users.json পড়া যায়নি: " + e.getMessage());
+            return false;
         }
     }
 }

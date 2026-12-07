@@ -77,7 +77,9 @@ async function authCall(endpoint) {
     });
     const data = await res.json();
     if (!res.ok || data.error) throw new Error(data.error || "Something went wrong");
+    const created = endpoint.endsWith("/register");
     setLoggedIn(data.email);
+    if (created) showToast("Account saved — log in any day with " + data.email + " and your password.");
   } catch (err) {
     $("authError").textContent = err.message;
   }
@@ -457,18 +459,27 @@ function fileReader(inputId, boxId, onLoaded, maxBytes, tooBigMsg) {
   });
 }
 
-function dataUrlReader(inputId, boxId, onLoaded, maxBytes, tooBigMsg) {
+function dataUrlReader(inputId, boxId, onLoaded, maxBytes, tooBigMsg, statusId) {
   const input = $(inputId);
   const box = $(boxId);
+  const status = statusId ? $(statusId) : null;
+  const note = (text) => { if (status) status.textContent = text; };
   input.addEventListener("change", (e) => {
     const f = e.target.files[0];
-    if (!f) { box.classList.remove("filled"); onLoaded(""); return; }
-    if (maxBytes && f.size > maxBytes) { alert(tooBigMsg); e.target.value = ""; box.classList.remove("filled"); onLoaded(""); return; }
+    if (!f) { box.classList.remove("filled"); note(""); onLoaded(""); return; }
+    if (maxBytes && f.size > maxBytes) { alert(tooBigMsg); e.target.value = ""; box.classList.remove("filled"); note(""); onLoaded(""); return; }
+    const size = f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.ceil(f.size / 1024) + " KB";
+    note("Reading 0% …");
     const reader = new FileReader();
+    reader.onprogress = (ev) => {
+      if (ev.lengthComputable) note("Reading " + Math.round(ev.loaded / ev.total * 100) + "% …");
+    };
     reader.onload = () => {
       box.classList.add("filled");
+      note("Upload complete ✓ " + size);
       onLoaded(String(reader.result).split(",")[1]);
     };
+    reader.onerror = () => { note("Could not read this file"); onLoaded(""); };
     reader.readAsDataURL(f);
   });
 }
@@ -477,7 +488,7 @@ let gservicesText = "";
 fileReader("gservices", "gservicesBox", (v) => { gservicesText = v; });
 
 let sourceZipB64 = "";
-dataUrlReader("sourceZip", "sourceZipBox", (v) => { sourceZipB64 = v; }, 40 * 1024 * 1024, "ZIP file too large (max 40 MB)");
+dataUrlReader("sourceZip", "sourceZipBox", (v) => { sourceZipB64 = v; }, 40 * 1024 * 1024, "ZIP file too large (max 40 MB)", "sourceZipStatus");
 
 let appIconB64 = "";
 dataUrlReader("appIcon", "appIconBox", (v) => { appIconB64 = v; }, 2 * 1024 * 1024, "Icon image too large (max 2 MB)");
@@ -755,6 +766,15 @@ function chip(text, cls) {
 
 function escHtml(s) {
   return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function showToast(text) {
+  const el = $("toast");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove("hidden");
+  clearTimeout(el.__timer);
+  el.__timer = setTimeout(() => el.classList.add("hidden"), 6000);
 }
 
 // ================= GITHUB REPO MODE =================
