@@ -730,9 +730,8 @@ public final class SourceTemplate {
         for (String d : declared) {
             if (imp.startsWith(d + ".")) return null;
         }
-        // অজানা — root দুই segment দেখিয়ে বোঝাই
-        String[] parts = imp.split("\\.");
-        return "?" + (parts.length >= 2 ? parts[0] + "." + parts[1] : imp);
+        // অজানা — পুরো import দেখাই যাতে user ঠিক কোন library বুঝতে পারে
+        return "?" + imp;
     }
 
     private static final Pattern IMPORT_PATTERN =
@@ -813,6 +812,11 @@ public final class SourceTemplate {
             {"androidx.gridlayout.", "androidx.gridlayout:gridlayout:1.0.0"},
             {"androidx.emoji2.", null},
             {"androidx.datastore.", "androidx.datastore:datastore-preferences:1.1.1"},
+            {"androidx.sqlite.ktx.", "androidx.sqlite:sqlite-ktx:2.4.0"},
+            {"androidx.sqlite.", "androidx.sqlite:sqlite:2.4.0"},
+            {"com.google.common.", "com.google.guava:guava:33.2.1-android"},
+            {"com.google.crypto.tink.", "com.google.crypto.tink:tink-android:1.13.0"},
+            {"com.google.zxing.", "com.google.zxing:core:3.5.3"},
             {"okhttp3.", "com.squareup.okhttp3:okhttp:4.12.0"},
             {"retrofit2.", "com.squareup.retrofit2:retrofit:2.11.0"},
             {"com.google.gson.", "com.google.code.gson:gson:2.10.1"},

@@ -698,6 +698,12 @@ public class Main {
             String dir = "projects/" + br.buildId + "/";
             Map<String, byte[]> flat = RepoProject.extractFlat(zip);
             String type = RepoProject.detect(flat);
+            // Gradle-হীন সাধারণ Java/Kotlin source ZIP — SourceTemplate নিজেই Gradle বানাবে
+            if (RepoProject.UNKNOWN.equals(type)) {
+                for (String p : flat.keySet()) {
+                    if (p.endsWith(".java") || p.endsWith(".kt")) { type = RepoProject.ANDROID; break; }
+                }
+            }
             if (RepoProject.WEB.equals(type)) {
                 // Flutter web / Ionic / Capacitor / React static build — WebView app
                 Map<String, byte[]> files = RepoProject.generate(br, flat, RepoProject.WEB);
