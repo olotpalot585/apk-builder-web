@@ -145,6 +145,15 @@ public class Main {
             send(ex, 200, "application/json; charset=utf-8", "{\"ok\":true}");
             return;
         }
+        if ("/api/health".equals(path) && "GET".equals(method)) {
+            boolean mail = cfg.mailUser != null && !cfg.mailUser.isBlank()
+                    && cfg.mailPassword != null && !cfg.mailPassword.isBlank();
+            boolean url = cfg.publicBaseUrl != null && !cfg.publicBaseUrl.isBlank()
+                    && !cfg.publicBaseUrl.startsWith("http://localhost");
+            send(ex, 200, "application/json; charset=utf-8",
+                    "{\"ok\":true,\"mail\":" + mail + ",\"publicUrl\":" + url + "}");
+            return;
+        }
         if ("/api/auth/me".equals(path) && "GET".equals(method)) {
             String email = sessionEmail(ex);
             if (email == null) {

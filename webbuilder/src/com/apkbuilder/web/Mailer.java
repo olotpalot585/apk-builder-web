@@ -36,11 +36,13 @@ public class Mailer {
         return user != null && !user.isBlank() && pass != null && !pass.isBlank();
     }
 
-    /** ইমেইল পাঠায়; ব্যর্থ হলে false (কাজে বাধা দেয় না)। */
+    /** ইমেইল পাঠায়; transient failure-এ ৩ বার চেষ্টা করে। কোনো secret log করে না। */
     public boolean send(String to, String subject, String body) {
         if (!enabled()) return false;
-        try {
-            Socket sock = new Socket(HOST, PORT);
+        String last = "unknown error";
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            try {
+                Socket sock = new Socket(HOST, PORT);
             sock.setSoTimeout(30_000);
             BufferedReader in = reader(sock);
             PrintWriter out = writer(sock);
@@ -101,17 +103,19 @@ public class Mailer {
             ssl.close();
             return true;
         } catch (java.net.SocketTimeoutException e) {
-            System.err.println("⚠️ Mail পাঠানো যায়নি (" + to + "): SMTP timeout — "
-                    + "network/firewall smtp.gmail.com:587 ব্লক করছে কি না দেখো");
-            return false;
+            last = "SMTP timeout — smtp.gmail.com:587 ব্লক হতে পারে";
         } catch (java.net.ConnectException e) {
-            System.err.println("⚠️ Mail পাঠানো যায়নি (" + to + "): "
-                    + "smtp.gmail.com:587-এ connect করা যায়নি (network/firewall)");
-            return false;
+            last = "smtp.gmail.com:587-এ connect করা যায়নি";
         } catch (Exception e) {
-            System.err.println("⚠️ Mail পাঠানো যায়নি (" + to + "): " + e.getMessage());
-            return false;
+            last = e.getMessage() == null ? "SMTP error" : e.getMessage();
         }
+        if (attempt < 3) {
+            try { Thread.sleep(1000L * attempt); }
+            catch (InterruptedException ie) { Thread.currentThread().interrupt(); return false; }
+        }
+        }
+        System.err.println("⚠️ Mail পাঠানো যায়নি (" + to + "): " + last);
+        return false;
     }
 
     private static BufferedReader reader(Socket s) throws IOException {
