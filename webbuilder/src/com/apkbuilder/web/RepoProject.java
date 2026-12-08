@@ -173,7 +173,8 @@ public final class RepoProject {
         String module = findModule(repo);
         String base = module.isEmpty() ? "" : module + "/";
         String src = base + "src/main/";
-        String javaDir = src + "java/" + r.packageName.replace('.', '/') + "/";
+        String ns = projectNamespace(repo, r);
+        String javaDir = src + "java/" + ns.replace('.', '/') + "/";
         String res = src + "res/";
         String appGradle = module.isEmpty() ? "build.gradle" : module + "/build.gradle";
         if (!files.containsKey(appGradle)) {
@@ -202,7 +203,7 @@ public final class RepoProject {
         byte[] mf = files.get(manifest);
         String launcher = mf == null ? null : findLauncher(new String(mf, StandardCharsets.UTF_8));
         if (mf != null) {
-            String m = patchManifest(new String(mf, StandardCharsets.UTF_8), r, base);
+            String m = patchManifest(new String(mf, StandardCharsets.UTF_8), r, base, ns);
             files.put(manifest, m.getBytes(StandardCharsets.UTF_8));
         }
 
@@ -226,12 +227,12 @@ public final class RepoProject {
                 setStringResource(files, res, "admob_inter_id", id(r.admobInterId, WebViewTemplate.TEST_ADMOB_INTERSTITIAL_ID));
                 setStringResource(files, res, "inter_interval", String.valueOf(r.interIntervalMin));
             }
-            files.put(javaDir + "GeneratedApp.java", SourceTemplate.generatedApp(r, r.packageName));
+            files.put(javaDir + "GeneratedApp.java", SourceTemplate.generatedApp(r, ns));
         }
 
         // push: service + google-services.json
         if (r.push) {
-            files.put(javaDir + "MyFirebaseMessagingService.java", fcmService(r));
+            files.put(javaDir + "MyFirebaseMessagingService.java", fcmService(r, ns));
             files.put(appGradle.substring(0, appGradle.lastIndexOf('/')) + "/google-services.json",
                     r.googleServicesJson.getBytes(StandardCharsets.UTF_8));
         }
@@ -250,15 +251,16 @@ public final class RepoProject {
                       + "        android:layout_gravity=\"center\" android:src=\"@mipmap/ic_launcher\" />\n"
                       + "</FrameLayout>\n").getBytes(StandardCharsets.UTF_8));
             files.put(javaDir + "BongoSplashActivity.java",
-                    ("package " + r.packageName + ";\n\n"
+                    ("package " + ns + ";\n\n"
+                      + "import android.app.Activity;\n"
                       + "import android.content.Intent;\nimport android.os.Bundle;\nimport android.os.Handler;\n"
-                      + "import android.os.Looper;\nimport androidx.appcompat.app.AppCompatActivity;\n\n"
-                      + "public class BongoSplashActivity extends AppCompatActivity {\n"
+                      + "import android.os.Looper;\n\n"
+                      + "public class BongoSplashActivity extends Activity {\n"
                       + "    @Override protected void onCreate(Bundle b) {\n"
                       + "        super.onCreate(b);\n        setContentView(R.layout.activity_bongo_splash);\n"
                       + "        new Handler(Looper.getMainLooper()).postDelayed(() -> {\n"
                       + "            try {\n"
-                      + "                Class<?> target = Class.forName(\"" + escJava(launcher == null ? r.packageName + ".MainActivity" : launcher) + "\");\n"
+                      + "                Class<?> target = Class.forName(\"" + escJava(launcher == null ? ns + ".MainActivity" : launcher) + "\");\n"
                       + "                Intent i = new Intent(this, target);\n"
                       + "                i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);\n"
                       + "                startActivity(i);\n"
@@ -277,6 +279,28 @@ public final class RepoProject {
     }
 
     // ---------------------------------------------------------------- helpers
+
+    /** project-এর আসল namespace (Gradle বা source path থেকে) — injected class-এর package এটাই হতে হবে। */
+    private static String projectNamespace(Map<String, byte[]> files, BuildRequest r) {
+        for (String p : new String[]{"app/build.gradle.kts", "app/build.gradle",
+                "android/app/build.gradle.kts", "android/app/build.gradle",
+                "build.gradle.kts", "build.gradle"}) {
+            byte[] b = files.get(p);
+            if (b == null) continue;
+            String s = new String(b, StandardCharsets.UTF_8);
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("namespace\\s*=?\\s*['\"]([^'\"]+)['\"]").matcher(s);
+            if (m.find()) return m.group(1);
+        }
+        for (String p : files.keySet()) {
+            int at = p.indexOf("/src/main/java/");
+            if (at < 0 || !(p.endsWith(".java") || p.endsWith(".kt"))) continue;
+            String rest = p.substring(at + "/src/main/java/".length());
+            int slash = rest.lastIndexOf('/');
+            if (slash > 0) return rest.substring(0, slash).replace('/', '.');
+        }
+        return r.packageName;
+    }
 
     private static String findLauncher(String manifest) {
         java.util.regex.Matcher m = java.util.regex.Pattern
@@ -349,7 +373,7 @@ public final class RepoProject {
         return g;
     }
 
-    private static String patchManifest(String m, BuildRequest r, String module) {
+    private static String patchManifest(String m, BuildRequest r, String module, String ns) {
         if (r.push && !m.contains("POST_NOTIFICATIONS")) {
             m = m.replace("<application", "    <uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />\n\n    <application");
         }
@@ -359,7 +383,7 @@ public final class RepoProject {
                 int end = m.indexOf('>', i);
                 String tag = m.substring(i, end);
                 if (!tag.contains("android:name")) {
-                    m = m.substring(0, end) + " android:name=\"" + r.packageName + ".GeneratedApp\"" + m.substring(end);
+                    m = m.substring(0, end) + " android:name=\"" + ns + ".GeneratedApp\"" + m.substring(end);
                 }
                 m = m.replace("</application>", "        <meta-data\n"
                         + "            android:name=\"com.google.android.gms.ads.APPLICATION_ID\"\n"
@@ -380,7 +404,7 @@ public final class RepoProject {
             while (am.find()) {
                 String blk = am.group();
                 if (blk.contains("android.intent.action.MAIN") && blk.contains("android.intent.category.LAUNCHER") && !changed) {
-                    String splash = "<activity android:name=\"" + r.packageName + ".BongoSplashActivity\" android:exported=\"true\">\n"
+                    String splash = "<activity android:name=\"" + ns + ".BongoSplashActivity\" android:exported=\"true\">\n"
                             + "            <intent-filter><action android:name=\"android.intent.action.MAIN\" />"
                             + "<category android:name=\"android.intent.category.LAUNCHER\" /></intent-filter>\n"
                             + "        </activity>\n        ";
@@ -398,8 +422,8 @@ public final class RepoProject {
         return m;
     }
 
-    private static byte[] fcmService(BuildRequest r) {
-        return ("package " + r.packageName + ";\n\n"
+    private static byte[] fcmService(BuildRequest r, String ns) {
+        return ("package " + ns + ";\n\n"
                 + "import android.app.NotificationChannel;\nimport android.app.NotificationManager;\n"
                 + "import android.app.PendingIntent;\nimport android.content.Intent;\nimport android.os.Build;\n"
                 + "import androidx.core.app.NotificationCompat;\n"
