@@ -704,6 +704,23 @@ footer::before {
   .btn, .btn-ghost, .mini-btn, .pill { min-height: 46px; }
 }
 
+/* Build status on phones: keep the 3 steps inside the card, wrap long messages */
+@media (max-width: 620px) {
+  .status-line { align-items: flex-start; }
+  .status-line > div { min-width: 0; flex: 1 1 auto; }
+  #statusText, #statusDetail { overflow-wrap: anywhere; word-break: break-word; }
+  .steps { grid-template-columns: 1fr; gap: 8px; margin: 14px 0; }
+  .step { justify-content: flex-start; min-height: 46px; padding: 10px 14px; }
+  .step svg { width: 20px; height: 20px; }
+}
+
+@media (max-width: 480px) {
+  .chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .build-item .chip { flex: 1 1 100%; }
+  .build-item .b-actions { width: 100%; }
+  .build-item .mini-btn, .build-item .mini-btn.alt { flex: 1 1 auto; text-align: center; }
+}
+
 .toast {
   position: fixed; right: 18px; bottom: 18px; z-index: 200;
   max-width: min(380px, calc(100vw - 36px));
