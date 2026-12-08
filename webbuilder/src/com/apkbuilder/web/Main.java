@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyStore;
 import java.util.Base64;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -698,6 +699,14 @@ public class Main {
             String dir = "projects/" + br.buildId + "/";
             Map<String, byte[]> flat = RepoProject.extractFlat(zip);
             String type = RepoProject.detect(flat);
+            boolean hasGradle = false;
+            for (String p : flat.keySet()) {
+                String l = p.toLowerCase(Locale.ROOT);
+                if (l.endsWith("settings.gradle") || l.endsWith("settings.gradle.kts")
+                        || l.endsWith("build.gradle") || l.endsWith("build.gradle.kts")) {
+                    hasGradle = true; break;
+                }
+            }
             // Gradle-হীন সাধারণ Java/Kotlin source ZIP — SourceTemplate নিজেই Gradle বানাবে
             if (RepoProject.UNKNOWN.equals(type)) {
                 for (String p : flat.keySet()) {
@@ -707,6 +716,12 @@ public class Main {
             if (RepoProject.WEB.equals(type)) {
                 // Flutter web / Ionic / Capacitor / React static build — WebView app
                 Map<String, byte[]> files = RepoProject.generate(br, flat, RepoProject.WEB);
+                for (Map.Entry<String, byte[]> f : files.entrySet()) {
+                    gh.putFile(dir + f.getKey(), f.getValue(), "APK build " + br.buildId + ": " + f.getKey());
+                }
+            } else if (hasGradle) {
+                // পুরো Android Studio project — নিজের Gradle/version catalog অক্ষত রেখে patch করি
+                Map<String, byte[]> files = RepoProject.generate(br, flat, RepoProject.ANDROID);
                 for (Map.Entry<String, byte[]> f : files.entrySet()) {
                     gh.putFile(dir + f.getKey(), f.getValue(), "APK build " + br.buildId + ": " + f.getKey());
                 }

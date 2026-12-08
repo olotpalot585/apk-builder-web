@@ -252,7 +252,9 @@ public class GitHubService {
     public static String extractErrors(String log) {
         if (log == null || log.isEmpty()) return null;
         java.util.regex.Matcher m = java.util.regex.Pattern
-                .compile("^.*?(?:e: file:|error: |ERROR: )(.*)$|^.*?\\b(?:symbol|location):.*$",
+                .compile("^.*?(?:e: file:|error: |ERROR: |FAILURE:|What went wrong:|"
+                        + "A problem occurred|Execution failed for task|BUILD FAILED)(.*)$"
+                        + "|^.*?\\b(?:symbol|location):.*$",
                         java.util.regex.Pattern.MULTILINE)
                 .matcher(log);
         java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
@@ -260,6 +262,7 @@ public class GitHubService {
             String line = m.group(1) != null ? m.group(1) : m.group();
             line = line.trim().replaceFirst("^\\d{4}-\\d{2}-\\d{2}T[^ ]+Z\\s*", "");
             if (line.isEmpty()) continue;
+            if (line.matches("in \\d+m[ .].*") || line.startsWith("Build failed with an exception")) continue;
             // দীর্ঘ runner path ছোট করা: .../projects/<id>/app/... → app/...
             int idx = line.indexOf("/projects/");
             if (idx >= 0) {
@@ -269,6 +272,20 @@ public class GitHubService {
             line = line.replaceFirst("^\\[?Gradle\\]?\\s*", "");
             if (line.length() > 200) line = line.substring(0, 200) + "…";
             out.add(line);
+        }
+        // "What went wrong:"-এর ঠিক পরের detail লাইনগুলো (Gradle/configuration error)
+        String[] all = log.split("\n");
+        for (int i = 0; i < all.length; i++) {
+            if (!all[i].contains("What went wrong:")) continue;
+            for (int j = i + 1; j < Math.min(all.length, i + 14); j++) {
+                String l = all[j].trim().replaceFirst("^\\d{4}-\\d{2}-\\d{2}T[^ ]+Z\\s*", "").trim();
+                if (l.startsWith("* Try:") || l.startsWith("BUILD FAILED")) break;
+                if (l.startsWith(">") || l.startsWith("Execution failed") || l.startsWith("A failure occurred")) {
+                    if (l.length() > 200) l = l.substring(0, 200) + "…";
+                    out.add(l);
+                }
+            }
+            break;
         }
         if (out.isEmpty()) return null;
         StringBuilder sb = new StringBuilder("Build failed:\n");

@@ -385,6 +385,7 @@ public final class SourceTemplate {
                 "plugins {\n"
               + "    id 'com.android.application' version '8.5.2' apply false\n"
               + (kotlinUsed ? "    id 'org.jetbrains.kotlin.android' version '" + (litert ? "2.3.0" : "1.9.24") + "' apply false\n" : "")
+              + (kotlinUsed && compose && litert ? "    id 'org.jetbrains.kotlin.plugin.compose' version '2.3.0' apply false\n" : "")
               + (kotlinUsed && room ? "    id 'org.jetbrains.kotlin.kapt' version '1.9.24' apply false\n" : "")
               + (push ? "    id 'com.google.gms.google-services' version '4.4.2' apply false\n" : "")
               + "}\n"));
@@ -398,6 +399,7 @@ public final class SourceTemplate {
                 "plugins {\n"
               + "    id 'com.android.application'\n"
               + (kotlinUsed ? "    id 'org.jetbrains.kotlin.android'\n" : "")
+              + (kotlinUsed && compose && litert ? "    id 'org.jetbrains.kotlin.plugin.compose'\n" : "")
               + (kotlinUsed && room ? "    id 'org.jetbrains.kotlin.kapt'\n" : "")
               + (push ? "    id 'com.google.gms.google-services'\n" : "")
               + "}\n"
@@ -428,10 +430,10 @@ public final class SourceTemplate {
                     + "        compose true\n"
                     + "    }\n"
                     + "\n"
-                    + "    composeOptions {\n"
+                    + (litert ? "" : "    composeOptions {\n"
                     + "        kotlinCompilerExtensionVersion '1.5.14'\n"
                     + "    }\n"
-                    + "\n" : "")
+                    + "\n") : "")
               + "    compileOptions {\n"
               + "        sourceCompatibility JavaVersion.VERSION_1_8\n"
               + "        targetCompatibility JavaVersion.VERSION_1_8\n"
