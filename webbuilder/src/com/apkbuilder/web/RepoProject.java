@@ -184,6 +184,13 @@ public final class RepoProject {
 
         // app name override — আগের strings.xml-এই বদলাই (duplicate resource এড়াতে)
         setStringResource(files, res, "app_name", r.appName);
+        for (Map.Entry<String, byte[]> f : repo.entrySet()) {
+            if (!(f.getKey().endsWith(".java") || f.getKey().endsWith(".kt"))) continue;
+            if (new String(f.getValue(), StandardCharsets.UTF_8).contains("default_web_client_id")) {
+                setStringResource(files, res, "default_web_client_id", "YOUR_WEB_CLIENT_ID");
+                break;
+            }
+        }
         byte[] ag = files.get(appGradle);
         if (ag != null) {
             String g = patchGradle(new String(ag, StandardCharsets.UTF_8), r);

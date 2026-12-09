@@ -190,12 +190,12 @@ public final class SourceTemplate {
         for (Map.Entry<String, String> j : javaContents.entrySet()) {
             String pkgPath = javaPackages.get(j.getKey()).replace('.', '/');
             files.put("app/src/main/java/" + pkgPath + "/" + j.getKey() + ".java",
-                    t(j.getValue()));
+                    t(rewriteR(j.getValue(), javaPackages.get(j.getKey()), pkg)));
         }
         for (Map.Entry<String, String> k : ktContents.entrySet()) {
             String pkgPath = ktPackages.get(k.getKey()).replace('.', '/');
             files.put("app/src/main/java/" + pkgPath + "/" + k.getKey() + ".kt",
-                    t(k.getValue()));
+                    t(rewriteR(k.getValue(), ktPackages.get(k.getKey()), pkg)));
         }
         boolean kotlinUsed = !ktContents.isEmpty();
 
@@ -269,6 +269,13 @@ public final class SourceTemplate {
                         (ads && r.adsInter) ? new String[]{"admob_inter_id", admobInterId(r)} : null,
                         (ads && r.adsInter) ? new String[]{"inter_interval", String.valueOf(r.interIntervalMin)} : null,
                 }, "string");
+        boolean needsWebClientId = false;
+        for (String c : javaContents.values()) if (c.contains("default_web_client_id")) needsWebClientId = true;
+        for (String c : ktContents.values()) if (c.contains("default_web_client_id")) needsWebClientId = true;
+        if (needsWebClientId) {
+            ensureValues(files, "values/strings.xml",
+                    new String[][]{{"default_web_client_id", "YOUR_WEB_CLIENT_ID"}, null}, "string");
+        }
         ensureValues(files, "values/colors.xml",
                 new String[][]{
                         {"primary", "#E53935"},
@@ -683,6 +690,18 @@ public final class SourceTemplate {
         }
     }
 
+    /** source ZIP-এর প্যাকেজ ও form-এ দেওয়া package আলাদা হলে R reference নতুন namespace-এ বদলাই। */
+    private static String rewriteR(String code, String declared, String generated) {
+        if (declared == null) declared = "";
+        if (generated == null || generated.isEmpty()) return code;
+        if (!declared.equals(generated)) {
+            if (!declared.isEmpty()) code = code.replace(declared + ".R", generated + ".R");
+            code = code.replaceAll("(?<![\\w.])\\bR\\.(string|layout|id|mipmap|drawable|color|style|xml|raw|menu|anim|integer|bool|dimen)\\b",
+                    java.util.regex.Matcher.quoteReplacement(generated + ".R.$1"));
+        }
+        return code;
+    }
+
     /** পুরনো android.support.* import গুলো androidx-এ রূপান্তর। */
     private static String rewriteImports(String code) {
         for (String[] m : IMPORT_MAP) {
@@ -770,6 +789,8 @@ public final class SourceTemplate {
             {"androidx.versionedparcelable.", null},
             {"androidx.databinding.", null},
             {"androidx.tracing.", null},
+            {"com.google.android.gms.auth.", "com.google.android.gms:play-services-auth:21.2.0"},
+            {"com.google.android.gms.common.api.", "com.google.android.gms:play-services-auth:21.2.0"},
             {"com.google.android.gms.", null},          // ads-এর সময় যোগ হয়
             {"com.google.android.material.", "!material"},
             {"com.google.firebase.", null},             // push-এর সময় যোগ হয়
